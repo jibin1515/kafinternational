@@ -1,0 +1,247 @@
+@using Kafgroup.Application.Common
+@using Kafgroup.Domain.Entities
+@inject Kafgroup.Application.Services.IServiceCatalogService ServiceCatalog
+@inject Kafgroup.Application.Services.IContactService ContactService
+@inject Kafgroup.Application.Services.IPageSettingService PageSettingService
+@{
+    var isArabic = (ViewData["IsArabic"] as bool?) ?? false;
+    var assetBase = isArabic ? "/ar/assets" : "/en/assets";
+    var langPrefix = isArabic ? "/ar" : "";
+    var homeHref = isArabic ? "/ar" : "/";
+    var menuServices = await ServiceCatalog.GetMenuServicesAsync();
+    var siteContact = await ContactService.GetSiteSettingsAsync();
+    var sideSocialLinks = await ContactService.GetActiveSocialLinksAsync();
+    var headerPages = await PageSettingService.GetAllAsync();
+    var pagesBySlug = new Dictionary<string, PageSetting>(StringComparer.OrdinalIgnoreCase);
+    foreach (var pageItem in headerPages)
+    {
+        var slugKey = StandardPages.NormalizeSlug(pageItem.PageSlug);
+        if (!string.IsNullOrEmpty(slugKey))
+        {
+            pagesBySlug.TryAdd(slugKey, pageItem);
+        }
+    }
+
+    string NavLabel(string slug, string enFallback, string arFallback)
+    {
+        pagesBySlug.TryGetValue(slug, out var pg);
+        if (isArabic)
+        {
+            if (!string.IsNullOrWhiteSpace(pg?.PageNameAr)) return pg!.PageNameAr;
+            if (!string.IsNullOrWhiteSpace(pg?.BannerTitleAr)) return pg!.BannerTitleAr;
+            if (!string.IsNullOrWhiteSpace(pg?.BreadcrumbLabelAr)) return pg!.BreadcrumbLabelAr;
+            return arFallback;
+        }
+
+        return !string.IsNullOrWhiteSpace(pg?.PageName) ? pg!.PageName : enFallback;
+    }
+
+    var navItems = new (string Slug, string EnFallback, string ArFallback, bool HasServicesSubmenu, int DefaultIndex)[]
+    {
+        ("about", "About", "من نحن", false, 0),
+        ("services", "Services", "الخدمات", true, 1),
+        ("projects", "Project", "المشاريع", false, 2),
+        ("subsidiaries", "Subsidiaries", "الشركات التابعة", false, 3),
+        ("clients-partners", "Clients & Partners", "العملاء والشركاء", false, 4),
+        ("news", "News", "الأخبار", false, 5),
+        ("contact", "Contact", "اتصل بنا", false, 6)
+    }
+    .OrderBy(item => pagesBySlug.TryGetValue(item.Slug, out var pg) && pg.DisplayOrder > 0 ? pg.DisplayOrder : int.MaxValue)
+    .ThenBy(item => item.DefaultIndex)
+    .ToList();
+
+    Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> renderMenuList = @<ul>
+        @foreach (var item in navItems)
+        {
+            var itemHref = $"{langPrefix}/{item.Slug}";
+            var itemText = NavLabel(item.Slug, item.EnFallback, item.ArFallback);
+            if (item.HasServicesSubmenu)
+            {
+                <li class="menu-item-has-children">
+                    <a href="@itemHref">@itemText</a>
+                    <ul class="sub-menu">
+                        @foreach (var svc in menuServices)
+                        {
+                            var svcLabel = isArabic && !string.IsNullOrWhiteSpace(svc.TitleAr) ? svc.TitleAr : svc.Title;
+                            <li><a href="@(langPrefix)/services/@svc.PageUrl">@svcLabel</a></li>
+                        }
+                    </ul>
+                </li>
+            }
+            else
+            {
+                <li><a href="@itemHref">@itemText</a></li>
+            }
+        }
+    </ul>;
+    var sideDesc = isArabic && !string.IsNullOrWhiteSpace(siteContact?.SideMenuDescriptionAr)
+        ? siteContact.SideMenuDescriptionAr
+        : siteContact?.SideMenuDescription;
+    var sideAddress = isArabic && !string.IsNullOrWhiteSpace(siteContact?.AddressAr)
+        ? siteContact.AddressAr
+        : siteContact?.Address;
+    var sidePhone = siteContact?.Phone1;
+    var sideEmail = siteContact?.Email1;
+    var hasSideSocial = sideSocialLinks.Count > 0;
+    var currentPath = Context.Request.Path.Value ?? "/";
+    string switchHref;
+    if (isArabic)
+    {
+        var stripped = currentPath.StartsWith("/ar", StringComparison.OrdinalIgnoreCase) ? currentPath[3..] : currentPath;
+        switchHref = string.IsNullOrEmpty(stripped) ? "/" : stripped;
+    }
+    else
+    {
+        switchHref = (currentPath == "/" || string.Equals(currentPath, "/en", StringComparison.OrdinalIgnoreCase))
+            ? "/ar"
+            : "/ar" + currentPath;
+    }
+}
+<!-- Preloader -->
+<div class="preloader">
+    <div class="preloader-inner">
+        <span class="loader"></span>
+    </div>
+</div>
+
+<!-- Side Menu -->
+<div class="sidemenu-wrapper">
+    <div class="sidemenu-content">
+        <button class="closeButton sideMenuCls">
+            <i class="ri-close-line"></i>
+        </button>
+
+        <div class="widget widget-about footer-widget">
+            <div class="footer-logo">
+                <a href="@homeHref">
+                    <img src="@assetBase/img/KAF-Logo.png" alt="logo">
+                </a>
+                <a href="@homeHref">
+                    <img src="@assetBase/img/KAF-Logo-white.png" alt="logo">
+                </a>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(sideDesc))
+            {
+                <p class="about-text">@sideDesc</p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(sidePhone))
+            {
+                <p class="footer-text">
+                    <a href="tel:@sidePhone.Replace(" ", "")">
+                        <i class="ri-phone-line me-2"></i>@sidePhone
+                    </a>
+                </p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(sideAddress))
+            {
+                <p class="contact-text">
+                    <i class="ri-map-pin-line me-2"></i>
+                    @sideAddress
+                </p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(sideEmail))
+            {
+                <p class="footer-text">
+                    <a href="mailto:@sideEmail">
+                        <i class="ri-mail-line me-2"></i>@sideEmail
+                    </a>
+                </p>
+            }
+
+            @if (hasSideSocial)
+            {
+                <div class="social-btn style3 mt-30">
+                    @foreach (var social in sideSocialLinks)
+                    {
+                        var iconCls = string.IsNullOrWhiteSpace(social.IconClass)
+                            ? SocialIconResolver.ResolveIconClass(social.Name)
+                            : social.IconClass;
+                        <a href="@social.Url" target="_blank" rel="noopener noreferrer" title="@social.Name" aria-label="@social.Name"><i class="@iconCls"></i></a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu-wrapper">
+    <div class="mobile-menu-area">
+        <div class="mobile-logo">
+            <a href="@homeHref">
+                <img src="@assetBase/img/KAF-Logo.png" alt="KAF">
+            </a>
+            <a href="@homeHref">
+                <img src="@assetBase/img/KAF-Logo-white.png" alt="KAF">
+            </a>
+            <button class="menu-toggle">
+                <i class="ri-close-line"></i>
+            </button>
+        </div>
+
+        <div class="mobile-menu">
+            @renderMenuList(null)
+        </div>
+    </div>
+</div>
+
+<!-- Main Header -->
+<header class="nav-header header-layout3">
+    <div class="sticky-wrapper">
+        <div class="menu-area">
+            <div class="container">
+                <div class="row align-items-center justify-content-lg-start justify-content-between">
+                    <div class="col-auto">
+                        <div class="header-logo">
+                            <a href="@homeHref">
+                                <img src="@assetBase/img/KAF-Logo.png" alt="KAF">
+                            </a>
+                            <a href="@homeHref">
+                                <img src="@assetBase/img/KAF-Logo-white.png" alt="KAF">
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-auto ms-auto ms-xxl-0">
+                        <nav class="main-menu d-none d-lg-inline-block">
+                            @renderMenuList(null)
+                        </nav>
+
+                        <div class="navbar-right d-inline-flex d-lg-none">
+                            <button type="button" class="menu-toggle icon-btn">
+                                <i class="ri-menu-line"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-auto ms-auto d-xl-block">
+                        <div class="header-button">
+                            <a href="@(langPrefix)/contact" class="btn d-xxl-flex">
+                                @(isArabic ? NavLabel("contact", "Contact Us", "اتصل بنا") : "Contact Us") <i class="ri-arrow-right-up-line"></i>
+                            </a>
+
+                            <a href="@switchHref" class="d-xxl-flex" title="@(isArabic ? "English" : "Arabic")">
+                                <img src="@assetBase/img/en-ar.png" alt="@(isArabic ? "English" : "Arabic")">
+                            </a>
+
+                            <button type="button" id="themeToggle"
+                                    class="theme-toggle"
+                                    aria-label="Switch to dark mode"
+                                    aria-pressed="false">
+                                <i class="ri-moon-line"></i>
+                            </button>
+
+                            <button type="button" class="sidebar-btn sideMenuToggler simple-icon">
+                                <i class="ri-grid-fill"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

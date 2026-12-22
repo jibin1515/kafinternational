@@ -1,0 +1,86 @@
+@using System.Globalization
+@model Kafgroup.Application.DTOs.NewsPublicIndexDto
+@{
+    var assetBase = Model.IsArabic ? "/ar/assets" : "/en/assets";
+    var langPrefix = Model.IsArabic ? "/ar" : string.Empty;
+    var homeHref = Model.IsArabic ? "/ar" : "/";
+    string L(string? en, string? ar) => Model.IsArabic && !string.IsNullOrWhiteSpace(ar) ? ar : (en ?? string.Empty);
+
+    var bannerBg = string.IsNullOrWhiteSpace(Model.PageBanner?.BannerImagePath) ? null : Model.PageBanner.BannerImagePath;
+    var bannerTitle = L(Model.PageBanner?.BannerTitle, Model.PageBanner?.BannerTitleAr);
+    if (string.IsNullOrWhiteSpace(bannerTitle))
+    {
+        bannerTitle = Model.IsArabic ? "الأخبار" : "News";
+    }
+
+    var breadcrumbLabel = L(Model.PageBanner?.BreadcrumbLabel, Model.PageBanner?.BreadcrumbLabelAr);
+    if (string.IsNullOrWhiteSpace(breadcrumbLabel))
+    {
+        breadcrumbLabel = bannerTitle;
+    }
+}
+
+<div class="breadcumb-wrapper" data-bg-src="@bannerBg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcumb-content">
+                    <h1 class="breadcumb-title">@bannerTitle</h1>
+                    <ul class="breadcumb-menu">
+                        <li><a href="@homeHref"><i class="ri-home-4-fill"></i> @(Model.IsArabic ? "الرئيسية" : "HOME")</a></li>
+                        <li class="active">@breadcrumbLabel</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--Blog Area-->
+<section class="blog-area-4 space pb-0">
+    <div class="section-animation-shape1-1 shape-mockup animation-infinite" data-top="0" data-bg-src="@assetBase/img/shape/global-line-shape1.png"></div>
+    <div class="container">
+        @if (Model.Articles.Count == 0)
+        {
+            <div class="py-5 text-center mb-5">
+                <p class="sec-text">@(Model.IsArabic ? "لم تتم إضافة أخبار بعد." : "News articles have not been added yet.")</p>
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var article in Model.Articles)
+                {
+                    var nTitle = L(article.Title, article.TitleAr);
+                    var nCategory = L(article.Category, article.CategoryAr);
+                    var nUrl = $"{langPrefix}/news/{article.PageUrl}";
+                    var dayText = article.PublishedDate.ToString("dd", CultureInfo.InvariantCulture);
+                    var monthText = article.PublishedDate.ToString("MMM", CultureInfo.InvariantCulture).ToUpperInvariant();
+
+                    <div class="col-md-6 col-lg-4 mb-5">
+                        <div class="blog-card style4">
+                            <div class="blog-img">
+                                @if (!string.IsNullOrWhiteSpace(article.CardImagePath))
+                                {
+                                    <img src="@article.CardImagePath" alt="@(article.CardImageAltText ?? nTitle)">
+                                }
+                                <div class="blog-date">
+                                    <a href="@nUrl"><span>@dayText</span>@monthText</a>
+                                </div>
+                            </div>
+                            <div class="blog-content">
+                                @if (!string.IsNullOrWhiteSpace(nCategory))
+                                {
+                                    <div class="blog-meta">
+                                        <a href="@nUrl">@nCategory</a>
+                                    </div>
+                                }
+                                <h3 class="blog-title"><a href="@nUrl">@nTitle</a></h3>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

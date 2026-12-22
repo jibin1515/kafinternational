@@ -1,0 +1,24 @@
+@model ProjectGalleryImageFormModel
+@{
+    ViewData["Title"] = $"Add Gallery Image - {Model.ProjectTitle}";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Add Gallery Image &mdash; @Model.ProjectTitle</h2>
+            <p class="admin-card-subtitle">Upload a photo to display in the project gallery grid with lightbox zoom.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Projects" asp-action="Gallery" asp-route-id="@Model.ProjectId" class="btn-admin-secondary">Back to Gallery</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Projects" asp-action="CreateGalleryImage" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ProjectId" />
+        <partial name="_GalleryImageFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="Projects" asp-action="Gallery" asp-route-id="@Model.ProjectId" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Upload Gallery Image</button>
+        </div>
+    </form>
+</div>

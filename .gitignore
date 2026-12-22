@@ -1,0 +1,36 @@
+## .NET / Visual Studio
+bin/
+obj/
+out/
+publish/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+## Publish / Migration artifacts
+migration.sql
+backup_*.sql
+backup_*.sql.gz
+app_offline.htm
+
+## User-uploaded CMS media, local config & server logs
+Kafgroup.Web/wwwroot/uploads/*
+Kafgroup.Web/logs/
+Kafgroup.Web/appsettings.Development.json
+
+## OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

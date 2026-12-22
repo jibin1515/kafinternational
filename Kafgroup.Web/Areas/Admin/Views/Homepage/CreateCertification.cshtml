@@ -1,0 +1,23 @@
+@model HomeCertificationFormModel
+@{
+    ViewData["Title"] = "Add Certificate";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Add Certificate</h2>
+            <p class="admin-card-subtitle">One record per certificate.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Homepage" asp-action="Index" asp-fragment="section-certifications" class="btn-admin-secondary">Back to Homepage</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="CreateCertification" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <partial name="_CertificationFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="Homepage" asp-action="Index" asp-fragment="section-certifications" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Create Certificate</button>
+        </div>
+    </form>
+</div>

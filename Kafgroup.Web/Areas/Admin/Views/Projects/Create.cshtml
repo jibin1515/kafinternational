@@ -1,0 +1,32 @@
+@model ProjectFormModel
+@{
+    ViewData["Title"] = "Add Project";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Add Project</h2>
+            <p class="admin-card-subtitle">Create a new project for the Projects listing, Homepage slider, and hierarchical project details page.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Projects" asp-action="Index" class="btn-admin-secondary">Back to Projects</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Projects" asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <partial name="_ProjectFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="Projects" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Create Project</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initCleanRichTextEditors();
+            initSlugPreview("#Title", "#PageUrl", "[data-slug-preview]");
+        });
+    </script>
+}

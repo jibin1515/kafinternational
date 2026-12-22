@@ -1,0 +1,191 @@
+@using Kafgroup.Application.DTOs.Seo
+@using Kafgroup.Application.Helpers
+@using Kafgroup.Application.Interfaces
+@using Kafgroup.Domain.Entities
+@using Kafgroup.Web.Helpers
+@inject ISocialService SocialService
+@inject SeoSettingsService SeoSettingsService
+@{
+    var isArabic = (ViewData["IsArabic"] as bool?) ?? false;
+    var assetBase = isArabic ? "/ar/assets" : "/en/assets";
+
+    var seoSnap = await SeoSettingsService.GetAsync();
+    var requestPath = Context.Request.Path.Value ?? "/";
+    var logicalPath = isArabic
+        ? (requestPath.StartsWith("/ar", StringComparison.OrdinalIgnoreCase) && requestPath.Length > 3 ? requestPath[3..] : "/")
+        : requestPath;
+    var pageSlug = (ViewData["PageSlug"] as string) ?? logicalPath;
+    var isDetailPage = (ViewData["IsDetailPage"] as bool?) ?? false;
+
+    var rawTitle = ViewData["Title"] as string;
+    var rawDesc = ViewData["MetaDescription"] as string;
+
+    var finalTitle = !isArabic && !isDetailPage && string.IsNullOrWhiteSpace(rawTitle)
+        ? SeoDefaults.TitleForPage(pageSlug)
+        : (rawTitle ?? SeoDefaults.Brand);
+
+    var finalDescription = !string.IsNullOrWhiteSpace(rawDesc)
+        ? SeoDefaults.Snippet(rawDesc)
+        : (!isArabic ? SeoDefaults.DescriptionForPage(pageSlug) : string.Empty);
+
+    var pageRule = seoSnap.Rule(requestPath) ?? seoSnap.Rule(logicalPath);
+    var canonicalOverride = pageRule?.CanonicalUrl;
+    var baseOrigin = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var canonicalUrl = !string.IsNullOrWhiteSpace(canonicalOverride)
+        ? (canonicalOverride.StartsWith('/') ? baseOrigin + canonicalOverride : canonicalOverride)
+        : SeoDefaults.CanonicalUrl(requestPath, baseOrigin);
+
+    var socialCustom = await SocialService.GetSocialForPathAsync(requestPath)
+                       ?? (logicalPath != requestPath ? await SocialService.GetSocialForPathAsync(logicalPath) : null);
+    var socialSettings = await SocialService.GetSettingsAsync();
+
+    var ogSiteName = !string.IsNullOrWhiteSpace(socialSettings.GetValueOrDefault(SocialSetting.OgSiteName))
+        ? socialSettings[SocialSetting.OgSiteName]
+        : SeoDefaults.Brand;
+    var ogTitle = !string.IsNullOrWhiteSpace(socialCustom?.Title) ? socialCustom.Title : finalTitle;
+    var ogDescription = !string.IsNullOrWhiteSpace(socialCustom?.Description) ? socialCustom.Description : finalDescription;
+    var ogUrl = !string.IsNullOrWhiteSpace(socialCustom?.Url)
+        ? (socialCustom.Url.StartsWith('/') ? baseOrigin + socialCustom.Url : socialCustom.Url)
+        : canonicalUrl;
+    var ogImage = !string.IsNullOrWhiteSpace(socialCustom?.Image)
+        ? socialCustom.Image
+        : socialSettings.GetValueOrDefault(SocialSetting.OgDefaultImage);
+    if (!string.IsNullOrWhiteSpace(ogImage) && !ogImage.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+    {
+        ogImage = baseOrigin + (ogImage.StartsWith('/') ? ogImage : "/" + ogImage);
+    }
+    var twitterHandle = socialSettings.GetValueOrDefault(SocialSetting.TwitterHandle);
+}
+<!DOCTYPE html>
+<html class="no-js" lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>@finalTitle</title>
+    <meta name="description" content="@finalDescription" />
+    <link rel="canonical" href="@canonicalUrl" />
+    @if (pageRule?.NoIndex == true)
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+    @if (TrackingScript.IsToken(seoSnap.Setting(SeoKeys.GoogleVerification)))
+    {
+        <meta name="google-site-verification" content="@seoSnap.Setting(SeoKeys.GoogleVerification)" />
+    }
+    @if (TrackingScript.IsToken(seoSnap.Setting(SeoKeys.BingVerification)))
+    {
+        <meta name="msvalidate.01" content="@seoSnap.Setting(SeoKeys.BingVerification)" />
+    }
+
+    <!-- Open Graph / Social Meta -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="@ogSiteName" />
+    <meta property="og:title" content="@ogTitle" />
+    <meta property="og:description" content="@ogDescription" />
+    <meta property="og:url" content="@ogUrl" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="@ogTitle" />
+    <meta name="twitter:description" content="@ogDescription" />
+    @if (!string.IsNullOrWhiteSpace(twitterHandle))
+    {
+        <meta name="twitter:site" content="@@@twitterHandle.TrimStart('@')" />
+    }
+    @if (!string.IsNullOrWhiteSpace(ogImage))
+    {
+        <meta property="og:image" content="@ogImage" />
+        <meta property="og:image:secure_url" content="@ogImage" />
+        <meta name="twitter:image" content="@ogImage" />
+        @if (socialCustom?.ImageWidth > 0 && socialCustom?.ImageHeight > 0)
+        {
+            <meta property="og:image:width" content="@socialCustom.ImageWidth" />
+            <meta property="og:image:height" content="@socialCustom.ImageHeight" />
+        }
+    }
+
+    <link rel="icon" type="image/png" sizes="32x32" href="@assetBase/img/KAF-Logo-icon.png" />
+    <meta name="msapplication-TileColor" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com/" />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="@assetBase/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="@assetBase/fonts/remixicon.css" />
+    <link rel="stylesheet" href="@assetBase/css/magnific-popup.min.css" />
+    <link rel="stylesheet" href="@assetBase/css/slick.min.css" />
+    <link rel="stylesheet" href="@assetBase/css/nice-select.min.css" />
+    <link rel="stylesheet" href="@assetBase/css/style.css" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <partial name="_Header" />
+
+    @RenderBody()
+
+    <partial name="_Footer" />
+
+    <div class="scroll-top">
+        <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+            <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"
+                  style="transition: stroke-dashoffset 10ms linear 0s; stroke-dasharray: 307.919, 307.919; stroke-dashoffset: 307.919;"></path>
+        </svg>
+    </div>
+
+    <script src="@assetBase/js/vendor/jquery-3.6.0.min.js"></script>
+    <script src="@assetBase/js/slick.min.js"></script>
+    <script src="@assetBase/js/jquery-ui.min.js"></script>
+    <script src="@assetBase/js/bootstrap.min.js"></script>
+    <script src="@assetBase/js/jquery.magnific-popup.min.js"></script>
+    <script src="@assetBase/js/jquery.counterup.min.js"></script>
+    <script src="@assetBase/js/jquery.marquee.min.js"></script>
+    <script src="@assetBase/js/imagesloaded.pkgd.min.js"></script>
+    <script src="@assetBase/js/isotope.pkgd.min.js"></script>
+    <script src="@assetBase/js/nice-select.min.js"></script>
+    <script src="@assetBase/js/wow.min.js"></script>
+    <script src="@assetBase/js/waypoints.min.js"></script>
+    <script src="@assetBase/js/main.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const themeToggle = document.getElementById("themeToggle");
+            const body = document.body;
+            if (!themeToggle) return;
+            const themeIcon = themeToggle.querySelector("i");
+            const savedTheme = localStorage.getItem("kaf-theme") || "light";
+
+            function applyTheme(theme) {
+                body.setAttribute("data-theme", theme);
+                localStorage.setItem("kaf-theme", theme);
+                if (theme === "dark") {
+                    themeIcon.className = "ri-sun-line";
+                    themeToggle.setAttribute("aria-label", "Switch to light mode");
+                    themeToggle.setAttribute("aria-pressed", "true");
+                } else {
+                    themeIcon.className = "ri-moon-line";
+                    themeToggle.setAttribute("aria-label", "Switch to dark mode");
+                    themeToggle.setAttribute("aria-pressed", "false");
+                }
+            }
+
+            applyTheme(savedTheme);
+            themeToggle.addEventListener("click", function () {
+                const currentTheme = body.getAttribute("data-theme");
+                applyTheme(currentTheme === "dark" ? "light" : "dark");
+            });
+        });
+    </script>
+
+    <script src="~/js/analytics.js" defer asp-append-version="true"></script>
+    @{
+        var trackingJs = TrackingScript.Build(seoSnap);
+        if (!string.IsNullOrEmpty(trackingJs))
+        {
+            <script>@Html.Raw(trackingJs)</script>
+        }
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,27 @@
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@inject IFileVersionProvider FileVersions
+@{
+    var commonPath = "/js/admin/analytics-common.js";
+    var commonUrl = FileVersions.AddFileVersionToPath(Context.Request.PathBase, commonPath);
+    var rows = ViewData["Rows"] is int r ? r : 0;
+}
+<script type="importmap">@Html.Raw("{\"imports\":{\"" + Context.Request.PathBase + commonPath + "\":\"" + commonUrl + "\"}}")</script>
+<link rel="modulepreload" href="@commonUrl" />
+<script>
+    (function () {
+        try {
+            var s = {};
+            try { s = JSON.parse(localStorage.getItem('kaf_an_filters') || '{}') || {}; } catch (e) { }
+            var ranges = ['today', 'yesterday', 'week', 'last7', 'last30', 'month', 'lastmonth', '3months', 'year', 'all'];
+            var p = { range: ranges.indexOf(s.range) > -1 ? s.range : 'month', hf: Number.isInteger(s.hf) && s.hf >= 0 && s.hf < 24 ? s.hf : 0, ht: Number.isInteger(s.ht) && s.ht >= 1 && s.ht <= 24 ? s.ht : 24 };
+            var sizes = { '10': 10, '20': 20, '50': 50, '100': 100, 'all': 5000 };
+            var size = ''; try { size = localStorage.getItem('kaf_an_pagesize') || ''; } catch (e) { }
+            var open = true; try { open = localStorage.getItem('kaf_an_visits_open') !== '0'; } catch (e) { }
+            if (@rows > 0 && open) { p.rows = sizes[size] || 20; p.bots = false; }
+            var q = new URLSearchParams(p).toString();
+            var req = fetch('/admin/analytics/data?' + q, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+            req.catch(function () { });
+            window.__anEarly = { q: q, p: req };
+        } catch (e) { }
+    })();
+</script>

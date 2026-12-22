@@ -1,0 +1,47 @@
+@model ContactInquiry
+@{
+    ViewData["Title"] = $"Inquiry from {Model.Name}";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Inquiry Details</h2>
+            <p class="admin-card-subtitle">Submitted on @Model.CreatedDate.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-area="Admin" asp-controller="Contact" asp-action="Index" class="btn-admin-secondary">Back to Contact</a>
+            <form asp-area="Admin" asp-controller="Contact" asp-action="DeleteInquiry" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Delete this inquiry?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-table-action btn-table-delete" style="width:auto; padding:0 14px;">Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="admin-form-label">Name</label>
+            <input type="text" class="admin-input" value="@Model.Name" readonly />
+        </div>
+        <div class="col-md-6">
+            <label class="admin-form-label">Email</label>
+            <input type="text" class="admin-input" value="@Model.Email" readonly />
+        </div>
+        <div class="col-md-4">
+            <label class="admin-form-label">Phone Number</label>
+            <input type="text" class="admin-input" value="@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "-" : Model.PhoneNumber)" readonly />
+        </div>
+        <div class="col-md-4">
+            <label class="admin-form-label">Inquiry / Subject</label>
+            <input type="text" class="admin-input" value="@(string.IsNullOrWhiteSpace(Model.Subject) ? "-" : Model.Subject)" readonly />
+        </div>
+        <div class="col-md-4">
+            <label class="admin-form-label">Site Language</label>
+            <input type="text" class="admin-input" value="@(Model.IsArabic ? "Arabic (/ar)" : "English (/)")" readonly />
+        </div>
+        <div class="col-12">
+            <label class="admin-form-label">Message</label>
+            <textarea rows="5" class="admin-textarea" readonly>@Model.Message</textarea>
+        </div>
+    </div>
+</div>

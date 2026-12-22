@@ -1,0 +1,24 @@
+@model HomeIntroFeatureFormModel
+@{
+    ViewData["Title"] = "Edit Intro Feature Card";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Edit Intro Feature Card</h2>
+            <p class="admin-card-subtitle">Update intro feature card icon and bilingual text.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Homepage" asp-action="Index" asp-fragment="section-intro-features" class="btn-admin-secondary">Back to Homepage</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="EditIntroFeature" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <partial name="_IntroFeatureFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="Homepage" asp-action="Index" asp-fragment="section-intro-features" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Save Changes</button>
+        </div>
+    </form>
+</div>

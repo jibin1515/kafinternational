@@ -1,0 +1,23 @@
+@model ContactSubjectFormModel
+@{
+    ViewData["Title"] = "Add Enquiry Subject";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Add Enquiry Subject</h2>
+            <p class="admin-card-subtitle">Create a selectable option for the &ldquo;Your Inquiry&rdquo; dropdown on the Contact Form.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Contact" asp-action="Index" class="btn-admin-secondary">Back to Contact &amp; Footer</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Contact" asp-action="CreateSubject" method="post">
+        @Html.AntiForgeryToken()
+        <partial name="_SubjectFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="Contact" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Add Subject</button>
+        </div>
+    </form>
+</div>

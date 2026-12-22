@@ -1,0 +1,98 @@
+@model SubsidiaryAdminIndexDto
+@{
+    ViewData["Title"] = "Subsidiaries Management";
+}
+
+
+
+<div class="admin-card">
+    @Html.AntiForgeryToken()
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Subsidiaries</h2>
+            <p class="admin-card-subtitle">Manage subsidiary logos, bilingual titles, descriptions, and external website buttons. Drag rows to swap display order.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Subsidiaries" asp-action="Create" class="btn-admin-primary">+ Add Subsidiary</a>
+    </div>
+
+    @if (Model.Subsidiaries.Count == 0)
+    {
+        <div class="admin-empty-state">No subsidiaries added yet. Click <strong>+ Add Subsidiary</strong> to create your first entry.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px; text-align: center;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Logo</th>
+                        <th>Title (EN)</th>
+                        <th>Title (AR)</th>
+                        <th>Button</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="subsidiariesTableBody">
+                    @foreach (var item in Model.Subsidiaries)
+                    {
+                        <tr data-id="@item.Id">
+                            <td class="drag-handle-cell" title="Drag to reorder">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@item.DisplayOrder</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.LogoPath))
+                                {
+                                    <img src="@item.LogoPath" alt="@item.LogoAltText" class="table-thumb" />
+                                }
+                                else
+                                {
+                                    <span class="text-secondary small">No logo</span>
+                                }
+                            </td>
+                            <td><div class="fw-semibold">@item.Title</div></td>
+                            <td><div class="small text-secondary dir-rtl">@item.TitleAr</div></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.ButtonText) || !string.IsNullOrWhiteSpace(item.ButtonUrl))
+                                {
+                                    <div class="small fw-semibold">@(string.IsNullOrWhiteSpace(item.ButtonText) ? "Visit Site" : item.ButtonText)</div>
+                                    if (!string.IsNullOrWhiteSpace(item.ButtonUrl))
+                                    {
+                                        <div class="small text-secondary"><code>@item.ButtonUrl</code></div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-secondary small">-</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="status-pill @(item.IsActive ? "active" : "inactive")">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <partial name="_TableRowActions" model='new TableRowActionsModel { Id = item.Id, EditAction = "Edit", DeleteAction = "Delete" }' />
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initSwapSortableTable("#subsidiariesTableBody", "/Admin/Subsidiaries/UpdateSubsidiaryOrders");
+        });
+    </script>
+}

@@ -1,0 +1,25 @@
+@model ContactSubjectFormModel
+@{
+    ViewData["Title"] = "Edit Enquiry Subject";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Edit Enquiry Subject</h2>
+            <p class="admin-card-subtitle">Update the subject label shown in the public &ldquo;Your Inquiry&rdquo; dropdown.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Contact" asp-action="Index" class="btn-admin-secondary">Back to Contact &amp; Footer</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Contact" asp-action="EditSubject" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="DisplayOrder" />
+        <partial name="_SubjectFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="Contact" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Save Changes</button>
+        </div>
+    </form>
+</div>

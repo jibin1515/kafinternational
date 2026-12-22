@@ -1,0 +1,37 @@
+@model AboutWhyChooseItemFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Title" class="admin-form-label">Content Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="Title" class="admin-input" placeholder="Proven Experience" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TitleAr" class="admin-form-label">Content Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TitleAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Description" class="admin-form-label">Content Description <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="Description" rows="4" class="admin-textarea"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DescriptionAr" class="admin-form-label">Content Description <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="DescriptionAr" rows="4" class="admin-textarea dir-rtl"></textarea>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="ColumnSide" class="admin-form-label">Column Placement</label>
+        <select asp-for="ColumnSide" class="form-select admin-select">
+            <option value="Left">Left Column</option>
+            <option value="Right">Right Column</option>
+        </select>
+    </div>
+    <div class="col-md-6 d-flex align-items-end">
+        <div class="form-check form-switch mb-2">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Active</label>
+        </div>
+    </div>
+</div>

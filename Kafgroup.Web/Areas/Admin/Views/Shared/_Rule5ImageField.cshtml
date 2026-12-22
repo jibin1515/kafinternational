@@ -1,0 +1,49 @@
+@model ImageUploadFieldModel
+@{
+    var hasExisting = !string.IsNullOrWhiteSpace(Model.ExistingPath);
+    var isVideo = hasExisting && (Model.ExistingPath!.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase)
+        || Model.ExistingPath.EndsWith(".webm", StringComparison.OrdinalIgnoreCase)
+        || Model.ExistingPath.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase));
+    var removeOnClick = Model.IsSingleImageStandard
+        ? "removeSelectedImage()"
+        : $"removeFieldImage('', '{Model.FileInputId}', '{Model.PreviewContainerId}', '{Model.PreviewImgId}', '{Model.RemoveInputId}')";
+}
+
+<div class="mb-3">
+    <label for="@Model.FileInputId" class="admin-form-label">@Model.Label</label>
+    <input type="file"
+           class="form-control admin-input"
+           id="@Model.FileInputId"
+           name="@Model.FileInputName"
+           accept="@Model.Accept"
+           onchange="previewFieldImage(this, '@Model.PreviewContainerId', '@Model.PreviewImgId', '@Model.RemoveInputId')" />
+    @if (!string.IsNullOrWhiteSpace(Model.HelpText))
+    {
+        <div class="small text-secondary mt-1">@Model.HelpText</div>
+    }
+
+    <input type="hidden" id="@Model.RemoveInputId" name="@Model.RemoveInputName" value="false" />
+
+    <div id="@Model.PreviewContainerId"
+         data-has-existing="@(hasExisting ? "true" : "false")"
+         style="position: relative; display: @(hasExisting ? "inline-block" : "none"); margin-top: 14px; background: rgba(10, 15, 38, 0.8); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px; width: fit-content;">
+        <button type="button"
+                id="@Model.RemoveButtonId"
+                onclick="@removeOnClick"
+                title="Remove image"
+                style="position: absolute; top: -10px; right: -10px; width: 28px; height: 28px; border-radius: 50%; background: #ef4444; color: white; border: 2px solid #0c102a; font-size: 16px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.4); line-height: 1;">
+            &times;
+        </button>
+
+        @if (Model.AllowVideoPreview)
+        {
+            <video controls style="max-height: 130px; max-width: 240px; border-radius: 6px; display: @(isVideo ? "block" : "none");"
+                   src="@(isVideo ? Model.ExistingPath : "")"></video>
+        }
+
+        <img id="@Model.PreviewImgId"
+             src="@(!isVideo && hasExisting ? Model.ExistingPath : "")"
+             alt="Preview"
+             style="max-height: 120px; max-width: 220px; object-fit: contain; border-radius: 6px; display: @(!isVideo && hasExisting ? "block" : "none");" />
+    </div>
+</div>

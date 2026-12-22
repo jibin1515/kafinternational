@@ -1,0 +1,44 @@
+@model HomeIntroFeatureFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Title" class="admin-form-label">Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="Title" class="admin-input" placeholder="Our Commitment" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TitleAr" class="admin-form-label">Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TitleAr" class="admin-input dir-rtl" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Description" class="admin-form-label">Description <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="Description" rows="3" class="admin-textarea"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DescriptionAr" class="admin-form-label">Description <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="DescriptionAr" rows="3" class="admin-textarea dir-rtl"></textarea>
+    </div>
+    <div class="col-md-6">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Feature Icon Image",
+            FileInputName = "ImageFile",
+            FileInputId = "imageFile",
+            PreviewContainerId = "imagePreviewContainer",
+            PreviewImgId = "imagePreview",
+            RemoveButtonId = "removeImageButton",
+            RemoveInputName = "removeImage",
+            RemoveInputId = "removeImage",
+            ExistingPath = Model.IconPath,
+            IsSingleImageStandard = true
+        }' />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="IconAltText" class="admin-form-label">Icon Alt Text</label>
+        <input asp-for="IconAltText" class="admin-input mb-3" />
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Active</label>
+        </div>
+    </div>
+</div>

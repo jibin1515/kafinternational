@@ -1,0 +1,300 @@
+@model Kafgroup.Web.Models.ContactPublicViewModel
+@{
+    var pageData = Model.Page;
+    var isArabic = pageData.IsArabic;
+    var assetBase = isArabic ? "/ar/assets" : "/en/assets";
+    var homeHref = isArabic ? "/ar" : "/";
+    string? L(string? en, string? ar) => isArabic && !string.IsNullOrWhiteSpace(ar) ? ar : en;
+
+    var bannerBg = string.IsNullOrWhiteSpace(pageData.PageBanner?.BannerImagePath) ? null : pageData.PageBanner.BannerImagePath;
+    var bannerTitle = L(pageData.PageBanner?.BannerTitle, pageData.PageBanner?.BannerTitleAr);
+    if (string.IsNullOrWhiteSpace(bannerTitle))
+    {
+        bannerTitle = isArabic ? "اتصل بنا" : "Contact Us";
+    }
+
+    var breadcrumbLabel = L(pageData.PageBanner?.BreadcrumbLabel, pageData.PageBanner?.BreadcrumbLabelAr);
+    if (string.IsNullOrWhiteSpace(breadcrumbLabel))
+    {
+        breadcrumbLabel = bannerTitle;
+    }
+
+    var s = pageData.Settings;
+    var callTitle = L(s?.CallTitle, s?.CallTitleAr) ?? (isArabic ? "اتصل بنا" : "Call Us");
+    var emailTitle = L(s?.EmailTitle, s?.EmailTitleAr) ?? (isArabic ? "راسلنا" : "Email Us");
+    var addressTitle = L(s?.AddressTitle, s?.AddressTitleAr) ?? (isArabic ? "العنوان" : "Address");
+    var addressText = L(s?.Address, s?.AddressAr);
+
+    var hasCallCard = s is not null && (!string.IsNullOrWhiteSpace(s.Phone1) || !string.IsNullOrWhiteSpace(s.Phone2) || !string.IsNullOrWhiteSpace(s.CallImagePath));
+    var hasEmailCard = s is not null && (!string.IsNullOrWhiteSpace(s.Email1) || !string.IsNullOrWhiteSpace(s.Email2) || !string.IsNullOrWhiteSpace(s.EmailImagePath));
+    var hasAddressCard = s is not null && (!string.IsNullOrWhiteSpace(addressText) || !string.IsNullOrWhiteSpace(s.AddressImagePath));
+
+    var formSubTitle = L(s?.FormSubTitle, s?.FormSubTitleAr) ?? (isArabic ? "احصل على عرض سعر" : "Get Free Quote");
+    var formTitle = L(s?.FormTitle, s?.FormTitleAr) ?? (isArabic ? "هل لديك مشروع في ذهنك؟" : "Have a project in mind?");
+    var formBg = string.IsNullOrWhiteSpace(s?.FormBackgroundImagePath) ? null : s.FormBackgroundImagePath;
+    var postAction = isArabic ? "/ar/contact" : "/contact";
+}
+
+<div class="breadcumb-wrapper" data-bg-src="@bannerBg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcumb-content">
+                    <h1 class="breadcumb-title">@bannerTitle</h1>
+                    <ul class="breadcumb-menu">
+                        <li><a href="@homeHref"><i class="ri-home-4-fill"></i> @(isArabic ? "الرئيسية" : "HOME")</a></li>
+                        <li class="active">@breadcrumbLabel</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Info Cards -->
+@if (hasCallCard || hasEmailCard || hasAddressCard)
+{
+    <section class="contact-page-area space">
+        <div class="section-animation-shape1-1 shape-mockup animation-infinite" data-top="0" data-bg-src="@assetBase/img/shape/global-line-shape1.png"></div>
+        <div class="container">
+            <div class="row gy-4 justify-content-center">
+                @if (hasCallCard)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="contact-page-card bg-smoke">
+                            <div class="contact-page-card-details">
+                                <h4 class="contact-page-card_title">@callTitle</h4>
+                                @if (!string.IsNullOrWhiteSpace(s!.Phone1))
+                                {
+                                    <div class="contact-page-card-text">
+                                        <i class="ri-phone-line"></i>
+                                        <a class="contact-page-card_link" href="tel:@s.Phone1.Replace(" ", "")">@s.Phone1</a>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(s.Phone2))
+                                {
+                                    <div class="contact-page-card-text">
+                                        <i class="ri-phone-line"></i>
+                                        <a class="contact-page-card_link" href="tel:@s.Phone2.Replace(" ", "")">@s.Phone2</a>
+                                    </div>
+                                }
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(s.CallImagePath))
+                            {
+                                <div class="contact-page-card-thumb">
+                                    <img src="@s.CallImagePath" alt="@(s.CallImageAltText ?? callTitle)">
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (hasEmailCard)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="contact-page-card bg-smoke">
+                            <div class="contact-page-card-details">
+                                <h4 class="contact-page-card_title">@emailTitle</h4>
+                                @if (!string.IsNullOrWhiteSpace(s!.Email1))
+                                {
+                                    <div class="contact-page-card-text">
+                                        <i class="ri-mail-line"></i>
+                                        <a class="contact-page-card_link" href="mailto:@s.Email1">@s.Email1</a>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(s.Email2))
+                                {
+                                    <div class="contact-page-card-text">
+                                        <i class="ri-mail-line"></i>
+                                        <a class="contact-page-card_link" href="mailto:@s.Email2">@s.Email2</a>
+                                    </div>
+                                }
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(s.EmailImagePath))
+                            {
+                                <div class="contact-page-card-thumb">
+                                    <img src="@s.EmailImagePath" alt="@(s.EmailImageAltText ?? emailTitle)">
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (hasAddressCard)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="contact-page-card bg-smoke">
+                            <div class="contact-page-card-details">
+                                <h4 class="contact-page-card_title">@addressTitle</h4>
+                                @if (!string.IsNullOrWhiteSpace(addressText))
+                                {
+                                    <div class="contact-page-card-text">
+                                        <i class="ri-map-pin-line"></i>
+                                        <span class="contact-page-card_link">@addressText</span>
+                                    </div>
+                                }
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(s!.AddressImagePath))
+                            {
+                                <div class="contact-page-card-thumb">
+                                    <img src="@s.AddressImagePath" alt="@(s.AddressImageAltText ?? addressTitle)">
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Contact Form Area -->
+<section id="contactFormSection" class="contact-area-2 @(!hasCallCard && !hasEmailCard && !hasAddressCard ? "space" : "space-bottom") overflow-hidden">
+    <div class="container">
+        <div class="contact-wrap2 space overflow-hidden" data-bg-src="@formBg">
+            <div class="section-animation-shape1-1 shape-mockup animation-infinite" data-top="0" data-left="0" data-bg-src="@assetBase/img/shape/global-line-shape1.png"></div>
+            <div class="row gy-60 justify-content-lg-end justify-content-center">
+                <div class="col-xl-7">
+                    <div class="contact-form-wrap">
+                        <div class="title-area">
+                            @if (!string.IsNullOrWhiteSpace(formSubTitle))
+                            {
+                                <span class="sub-title text-theme">@formSubTitle</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(formTitle))
+                            {
+                                <h2 class="sec-title">@formTitle</h2>
+                            }
+                        </div>
+
+                        @if (TempData["ContactSuccessMessage"] is string okMsg)
+                        {
+                            <div class="alert alert-success mb-4" role="alert">@okMsg</div>
+                        }
+
+                        <form action="@postAction" method="post" class="contact-form">
+                            @Html.AntiForgeryToken()
+                            <div class="row gy-4">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control" name="Name" id="name" value="@Model.Inquiry.Name" placeholder="@(isArabic ? "الاسم الكامل" : "Your Name")" required />
+                                        <span class="text-danger small">@Html.ValidationMessage("Name")</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="email" class="form-control" name="Email" id="email" value="@Model.Inquiry.Email" placeholder="@(isArabic ? "البريد الإلكتروني" : "Email Address")" required />
+                                        <span class="text-danger small">@Html.ValidationMessage("Email")</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="tel" class="form-control" name="PhoneNumber" id="number" value="@Model.Inquiry.PhoneNumber" placeholder="@(isArabic ? "رقم الهاتف" : "Phone Number")" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <select name="Subject" id="subject" class="single-select nice-select form-select">
+                                            <option value="" disabled selected="@(string.IsNullOrWhiteSpace(Model.Inquiry.Subject) ? "selected" : null)" hidden>@(isArabic ? "موضوع الاستفسار" : "Your Inquiry")</option>
+                                            @foreach (var sub in pageData.Subjects)
+                                            {
+                                                var subLabel = L(sub.Title, sub.TitleAr);
+                                                if (!string.IsNullOrWhiteSpace(subLabel))
+                                                {
+                                                    <option value="@subLabel" selected="@(string.Equals(Model.Inquiry.Subject, subLabel, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@subLabel</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <textarea name="Message" id="message" cols="30" rows="3" class="form-control" placeholder="@(isArabic ? "اكتب رسالتك هنا..." : "Message...")" required>@Model.Inquiry.Message</textarea>
+                                        <span class="text-danger small">@Html.ValidationMessage("Message")</span>
+                                    </div>
+                                </div>
+
+                                <!-- Checkbox reCAPTCHA -->
+                                <div class="col-12">
+                                    @if (Model.IsRecaptchaConfigured)
+                                    {
+                                        <div class="g-recaptcha" data-sitekey="@Model.RecaptchaSiteKey"></div>
+                                    }
+                                    else if (Model.IsPreHostingRecaptchaPlaceholder)
+                                    {
+                                        <div class="kaf-recaptcha-box" style="display:flex;align-items:center;justify-content:space-between;max-width:304px;min-height:74px;padding:12px 14px;background:#f9f9f9;border:1px solid #d3d3d3;border-radius:3px;box-shadow:0 0 4px 1px rgba(0,0,0,0.08);">
+                                            <label class="kaf-recaptcha-label" style="display:flex;align-items:center;gap:12px;margin:0;padding:0;cursor:pointer;font-size:14px;font-weight:500;color:#222;">
+                                                <input type="checkbox" class="kaf-recaptcha-checkbox" name="RecaptchaLocalChecked" value="true" checked="@(Model.Inquiry.RecaptchaLocalChecked ? "checked" : null)" />
+                                                <span>@(isArabic ? "أنا لست برنامج روبوت" : "I'm not a robot")</span>
+                                            </label>
+                                            <div style="text-align:center;font-size:9px;line-height:1.1;color:#555;">
+                                                <div style="font-size:18px;color:#4a90d9;line-height:1;"><i class="ri-shield-check-line"></i></div>
+                                                <div>reCAPTCHA</div>
+                                            </div>
+                                        </div>
+                                    }
+                                    <span class="text-danger small d-block mt-1">@Html.ValidationMessage("Recaptcha")</span>
+                                </div>
+
+                                <div class="form-btn col-12">
+                                    <button type="submit" class="btn w-100">@(isArabic ? "إرسال الآن" : "Submit Now") <i class="ri-arrow-right-up-line"></i></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Google Map -->
+@if (!string.IsNullOrWhiteSpace(s?.MapEmbedUrl))
+{
+    <div class="map-area overflow-hidden">
+        <div class="map-sec">
+            <iframe src="@s.MapEmbedUrl" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+    </div>
+}
+
+@section Styles {
+    <style>
+        .kaf-recaptcha-box .kaf-recaptcha-checkbox,
+        .kaf-recaptcha-box .kaf-recaptcha-checkbox:focus {
+            display: inline-block;
+            visibility: visible;
+            opacity: 1;
+            position: static;
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            min-height: 24px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 2px;
+            background-color: transparent;
+            box-shadow: none;
+            -webkit-appearance: checkbox;
+            -moz-appearance: checkbox;
+            appearance: auto;
+            accent-color: #1a73e8;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .kaf-recaptcha-box .kaf-recaptcha-label::before {
+            content: none;
+            display: none;
+        }
+    </style>
+}
+
+@section Scripts {
+    @if (Model.IsRecaptchaConfigured)
+    {
+        <script src="https://www.google.com/recaptcha/api.js?hl=@(isArabic ? "ar" : "en")" async defer></script>
+    }
+}

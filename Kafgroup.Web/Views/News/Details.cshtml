@@ -1,0 +1,96 @@
+@using System.Globalization
+@model Kafgroup.Application.DTOs.NewsPublicDetailsDto
+@{
+    var assetBase = Model.IsArabic ? "/ar/assets" : "/en/assets";
+    var langPrefix = Model.IsArabic ? "/ar" : string.Empty;
+    var homeHref = Model.IsArabic ? "/ar" : "/";
+    var newsHref = $"{langPrefix}/news";
+    string L(string? en, string? ar) => Model.IsArabic && !string.IsNullOrWhiteSpace(ar) ? ar : (en ?? string.Empty);
+
+    var article = Model.Article;
+    var articleTitle = L(article.Title, article.TitleAr);
+    var articleContent = L(article.Content, article.ContentAr);
+
+    var bannerBg = !string.IsNullOrWhiteSpace(article.BannerImagePath)
+        ? article.BannerImagePath
+        : (string.IsNullOrWhiteSpace(Model.NewsPageBanner?.BannerImagePath) ? null : Model.NewsPageBanner.BannerImagePath);
+
+    var parentBreadcrumbLabel = L(Model.NewsPageBanner?.BreadcrumbLabel, Model.NewsPageBanner?.BreadcrumbLabelAr);
+    if (string.IsNullOrWhiteSpace(parentBreadcrumbLabel))
+    {
+        parentBreadcrumbLabel = L(Model.NewsPageBanner?.BannerTitle, Model.NewsPageBanner?.BannerTitleAr);
+    }
+    if (string.IsNullOrWhiteSpace(parentBreadcrumbLabel))
+    {
+        parentBreadcrumbLabel = Model.IsArabic ? "الأخبار" : "News";
+    }
+
+    var mainImagePath = !string.IsNullOrWhiteSpace(article.DetailImagePath) ? article.DetailImagePath : article.CardImagePath;
+    var mainImageAlt = !string.IsNullOrWhiteSpace(article.DetailImagePath)
+        ? (article.DetailImageAltText ?? articleTitle)
+        : (article.CardImageAltText ?? articleTitle);
+
+    var dayText = article.PublishedDate.ToString("dd", CultureInfo.InvariantCulture);
+    var monthText = article.PublishedDate.ToString("MMM", CultureInfo.InvariantCulture).ToUpperInvariant();
+    var yearText = article.PublishedDate.ToString("yyyy", CultureInfo.InvariantCulture);
+}
+
+<div class="breadcumb-wrapper" data-bg-src="@bannerBg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcumb-content">
+                    <h1 class="breadcumb-title">@articleTitle</h1>
+                    <ul class="breadcumb-menu">
+                        <li><a href="@homeHref"><i class="ri-home-4-fill"></i> @(Model.IsArabic ? "الرئيسية" : "HOME")</a></li>
+                        <li><a href="@newsHref">@parentBreadcrumbLabel</a></li>
+                        <li class="active">@articleTitle</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--Blog Details Area-->
+<section class="blog-area-4 space pb-0">
+    <div class="section-animation-shape1-1 shape-mockup animation-infinite" data-top="0" data-bg-src="@assetBase/img/shape/global-line-shape1.png"></div>
+    <div class="container">
+        <div class="row gx-60 justify-content-center">
+            <div class="col-xxl-10 col-lg-10">
+                <div class="blog-single mb-0">
+                    @if (!string.IsNullOrWhiteSpace(mainImagePath))
+                    {
+                        <div class="blog-img">
+                            <img src="@mainImagePath" alt="@mainImageAlt">
+                            <div class="blog-date">
+                                <a href="@newsHref"><span>@dayText</span>@monthText</a>
+                                <div class="year">@yearText</div>
+                            </div>
+                        </div>
+                    }
+                    <div class="blog-content blogdetail">
+                        <h3 class="blog-title">@articleTitle</h3>
+                        @if (!string.IsNullOrWhiteSpace(articleContent))
+                        {
+                            <p class="mb-20" style="white-space: pre-line;">@articleContent</p>
+                        }
+                        @if (Model.GalleryImages.Count > 0)
+                        {
+                            <div class="row">
+                                @foreach (var img in Model.GalleryImages)
+                                {
+                                    <div class="col-sm-6">
+                                        <div class="blog-img">
+                                            <img src="@img.ImagePath" alt="@(string.IsNullOrWhiteSpace(img.AltText) ? articleTitle : img.AltText)">
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

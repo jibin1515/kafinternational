@@ -1,0 +1,65 @@
+@model SubsidiaryFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Title" class="admin-form-label">Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="Title" class="admin-input" placeholder="KAF Properties" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TitleAr" class="admin-form-label">Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TitleAr" class="admin-input dir-rtl" placeholder="كاف العقارية" />
+        <span asp-validation-for="TitleAr" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Description" class="admin-form-label">Description <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="Description" rows="5" class="admin-textarea" placeholder="Subsidiary overview text..."></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DescriptionAr" class="admin-form-label">Description <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="DescriptionAr" rows="5" class="admin-textarea dir-rtl"></textarea>
+    </div>
+
+    <div class="col-md-6">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Subsidiary Logo",
+            FileInputName = "ImageFile",
+            FileInputId = "imageFile",
+            PreviewContainerId = "imagePreviewContainer",
+            PreviewImgId = "imagePreview",
+            RemoveButtonId = "removeImageButton",
+            RemoveInputName = "removeImage",
+            RemoveInputId = "removeImage",
+            ExistingPath = Model.LogoPath,
+            IsSingleImageStandard = true
+        }' />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="LogoAltText" class="admin-form-label">Logo Alt Text</label>
+        <input asp-for="LogoAltText" class="admin-input mb-3" />
+
+        <div class="form-check form-switch mt-2">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Active (Visible on Public Website)</label>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="ButtonText" class="admin-form-label">Button Text <span class="lang-tag en">EN</span></label>
+        <input asp-for="ButtonText" class="admin-input" placeholder="Visit Site" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ButtonTextAr" class="admin-form-label">Button Text <span class="lang-tag ar">AR</span></label>
+        <input asp-for="ButtonTextAr" class="admin-input dir-rtl" placeholder="زيارة الموقع" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ButtonUrl" class="admin-form-label">Button URL</label>
+        <input asp-for="ButtonUrl" class="admin-input" placeholder="https://example.com" />
+        <div class="form-check form-switch mt-2">
+            <input asp-for="OpenInNewTab" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="OpenInNewTab" class="form-check-label">Open in new tab</label>
+        </div>
+    </div>
+</div>

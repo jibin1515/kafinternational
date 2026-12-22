@@ -1,0 +1,24 @@
+@model HomeBannerFormModel
+@{
+    ViewData["Title"] = "Edit Banner Slide";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Edit Hero Banner Slide</h2>
+            <p class="admin-card-subtitle">Update banner content, Arabic translations, or media.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Homepage" asp-action="Index" asp-fragment="section-banners" class="btn-admin-secondary">Back to Homepage</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="EditBanner" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <partial name="_BannerFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="Homepage" asp-action="Index" asp-fragment="section-banners" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Save Changes</button>
+        </div>
+    </form>
+</div>

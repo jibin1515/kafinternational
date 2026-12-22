@@ -1,0 +1,585 @@
+@using System.Globalization
+@model Kafgroup.Application.DTOs.HomePublicPageDto
+@{
+    var assetBase = Model.IsArabic ? "/ar/assets" : "/en/assets";
+    bool IsSectionVisible(string key) => !Model.SectionVisibility.TryGetValue(key, out var active) || active;
+    string? L(string? en, string? ar) => Model.IsArabic && !string.IsNullOrWhiteSpace(ar) ? ar : en;
+    string ResolveUrl(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "#";
+        if (raw.StartsWith("#") || raw.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || raw.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return raw;
+        if (Model.IsArabic && raw.StartsWith("/") && !raw.StartsWith("/ar/", StringComparison.OrdinalIgnoreCase) && !string.Equals(raw, "/ar", StringComparison.OrdinalIgnoreCase))
+            return "/ar" + (raw == "/" ? "" : raw);
+        return raw;
+    }
+
+    var showIntroSection = (IsSectionVisible(HomepageSections.Intro) && Model.Intro is not null)
+        || (IsSectionVisible(HomepageSections.IntroFeatures) && Model.IntroFeatures.Count > 0);
+    var showProjectsOrCounters = (IsSectionVisible(HomepageSections.Projects) && (Model.ProjectSection is not null || Model.Projects.Count > 0))
+        || (IsSectionVisible(HomepageSections.Counters) && Model.Counters.Count > 0);
+    var showCtaOrNews = (IsSectionVisible(HomepageSections.CallToAction) && Model.CallToAction is not null)
+        || (IsSectionVisible(HomepageSections.News) && (Model.NewsSection is not null || Model.NewsArticles.Count > 0));
+    var showClientsOrCerts = (IsSectionVisible(HomepageSections.Clients) && Model.Clients.Count > 0)
+        || (IsSectionVisible(HomepageSections.Certifications) && Model.Certifications.Count > 0);
+
+    var hasAnyContent = (IsSectionVisible(HomepageSections.Banner) && Model.Banners.Count > 0)
+        || showIntroSection
+        || (IsSectionVisible(HomepageSections.About) && Model.About is not null)
+        || (IsSectionVisible(HomepageSections.Services) && (Model.ServiceSection is not null || Model.Services.Count > 0))
+        || showProjectsOrCounters
+        || showCtaOrNews
+        || showClientsOrCerts;
+}
+
+@if (!hasAnyContent)
+{
+    <section class="space text-center">
+        <div class="container py-5">
+            <h2 class="sec-title mb-3">KAF International</h2>
+            <p class="sec-text mb-4">Homepage content has not been added yet.</p>
+ 
+        </div>
+    </section>
+}
+
+@if (IsSectionVisible(HomepageSections.Banner) && Model.Banners.Count > 0)
+{
+    <div class="hero-wrapper hero-4" id="hero">
+        <div class="hero-slider5 hero-slider4 global-carousel" data-slide-show="1" data-fade="true" data-dots="true">
+            @foreach (var banner in Model.Banners)
+            {
+                var isVideo = string.Equals(banner.MediaType, "Video", StringComparison.OrdinalIgnoreCase);
+                var subTitle = L(banner.SubTitle, banner.SubTitleAr);
+                var title = L(banner.Title, banner.TitleAr);
+                var desc = L(banner.Description, banner.DescriptionAr);
+                var btnText = L(banner.ButtonText, banner.ButtonTextAr);
+
+                if (isVideo)
+                {
+                    <div class="hero-slide hero-video-slide">
+                        @if (!string.IsNullOrWhiteSpace(banner.MediaPath))
+                        {
+                            <video class="hero-bg-video" autoplay muted loop playsinline>
+                                <source src="@banner.MediaPath" type="video/mp4">
+                            </video>
+                        }
+                        <div class="hero-video-overlay"></div>
+                        <div class="container">
+                            <div class="hero-style4">
+                                <div class="row align-items-center">
+                                    <div class="col-xxl-7 col-xl-8">
+                                        @if (!string.IsNullOrWhiteSpace(subTitle))
+                                        {
+                                            <div class="hero-subtitle" data-ani="slider-custom-anim-left" data-ani-delay="0.1s">
+                                                @subTitle
+                                                <img src="@assetBase/img/icon/long-arrow-right2.svg" alt="arrow">
+                                            </div>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(title))
+                                        {
+                                            <h1 class="hero-title" data-ani="slider-custom-anim-left" data-ani-delay="0.1s">@title</h1>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(desc))
+                                        {
+                                            <p class="hero-text" data-ani="slider-custom-anim-left" data-ani-delay="0.2s">@desc</p>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(btnText))
+                                        {
+                                            <div class="btn-group mt-50" data-ani="slider-custom-anim-left" data-ani-delay="0.3s">
+                                                <a href="@ResolveUrl(banner.ButtonLink)" class="btn">
+                                                    @btnText <i class="ri-arrow-right-up-line"></i>
+                                                </a>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="hero-slide" data-bg-src="@banner.MediaPath" data-overlay="title" data-opacity="4">
+                        <div class="container">
+                            <div class="hero-style4">
+                                <div class="row align-items-center">
+                                    <div class="col-xxl-7 col-xl-8">
+                                        @if (!string.IsNullOrWhiteSpace(subTitle))
+                                        {
+                                            <div class="hero-subtitle" data-ani="slider-custom-anim-left" data-ani-delay="0.1s">
+                                                @subTitle
+                                                <img src="@assetBase/img/icon/long-arrow-right2.svg" alt="arrow">
+                                            </div>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(title))
+                                        {
+                                            <h1 class="hero-title" data-ani="slider-custom-anim-left" data-ani-delay="0.1s">@title</h1>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(desc))
+                                        {
+                                            <p class="hero-text" data-ani="slider-custom-anim-left" data-ani-delay="0.2s">@desc</p>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(btnText))
+                                        {
+                                            <div class="btn-group mt-50" data-ani="slider-custom-anim-left" data-ani-delay="0.3s">
+                                                <a href="@ResolveUrl(banner.ButtonLink)" class="btn">
+                                                    @btnText <i class="ri-arrow-right-up-line"></i>
+                                                </a>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+}
+
+@if (showIntroSection)
+{
+    <div class="hero-contact-area position-relative z-index-common">
+        <div class="hero-contact-bg-img">
+            <img src="@assetBase/img/hero/hero_4_contact_bg.png" alt="bg">
+        </div>
+        <div class="container">
+            <div class="hero-contact-wrap">
+                @if (IsSectionVisible(HomepageSections.Intro) && Model.Intro is not null)
+                {
+                    var awardBg = !string.IsNullOrWhiteSpace(Model.Intro.BackgroundImagePath)
+                        ? Model.Intro.BackgroundImagePath
+                        : $"{assetBase}/img/hero/hero_4_award_bg.png";
+
+                    <div class="hero-award-wrap" data-bg-src="@awardBg">
+                        @if (!string.IsNullOrWhiteSpace(Model.Intro.IconPath))
+                        {
+                            <div class="hero-award-icon">
+                                <img src="@Model.Intro.IconPath" alt="@(Model.Intro.IconAltText ?? "Award Icon")">
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.Intro.LogoPath))
+                        {
+                            <div class="hero-award-logo">
+                                <img src="@Model.Intro.LogoPath" alt="@(Model.Intro.LogoAltText ?? "KAF Logo")">
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(L(Model.Intro.Title, Model.Intro.TitleAr)))
+                        {
+                            <h4 class="hero-award-title">@L(Model.Intro.Title, Model.Intro.TitleAr)</h4>
+                        }
+                    </div>
+                }
+
+                @if (IsSectionVisible(HomepageSections.IntroFeatures))
+                {
+                    foreach (var feature in Model.IntroFeatures)
+                    {
+                        <div class="hero-contact-info-wrap">
+                            @if (!string.IsNullOrWhiteSpace(feature.IconPath))
+                            {
+                                <div class="hero-contact-icon">
+                                    <img src="@feature.IconPath" alt="@(feature.IconAltText ?? L(feature.Title, feature.TitleAr))">
+                                </div>
+                            }
+                            <h4 class="hero-contact-info-title">@L(feature.Title, feature.TitleAr)</h4>
+                            <p class="hero-contact-info-text">@L(feature.Description, feature.DescriptionAr)</p>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@if (IsSectionVisible(HomepageSections.About) && Model.About is not null)
+{
+    var aboutLabel = L(Model.About.SectionLabel, Model.About.SectionLabelAr);
+    var aboutTitle = L(Model.About.Title, Model.About.TitleAr);
+    var aboutDesc = L(Model.About.Description, Model.About.DescriptionAr);
+    var aboutBtn = L(Model.About.ButtonText, Model.About.ButtonTextAr);
+
+    <div class="about-area-4 space overflow-hidden">
+        <div class="about-bg-shape4-1 shape-mockup" data-top="0">
+            <img src="@assetBase/img/bg/about-bg-shape4-1.png" alt="shape">
+        </div>
+        <div class="container">
+            <div class="row gx-70 align-items-center flex-row-reverse">
+                <div class="col-xl-6">
+                    <div class="about-thumb4 mb-40 mb-xl-0">
+                        @if (!string.IsNullOrWhiteSpace(Model.About.Image1Path))
+                        {
+                            <div class="about-img-1">
+                                <img src="@Model.About.Image1Path" alt="@(Model.About.Image1AltText ?? aboutTitle)">
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.About.Image2Path))
+                        {
+                            <div class="about-img-2">
+                                <img src="@Model.About.Image2Path" alt="@(Model.About.Image2AltText ?? aboutTitle)">
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.About.LogoPath))
+                        {
+                            <div class="client-group-4-1 jump">
+                                <img src="@Model.About.LogoPath" alt="@(Model.About.LogoAltText ?? "KAF")">
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="col-xl-6">
+                    <div class="about-wrap4">
+                        <div class="title-area mb-40">
+                            @if (!string.IsNullOrWhiteSpace(aboutLabel))
+                            {
+                                <span class="sub-title text-theme">@aboutLabel <i class="ri-arrow-right-down-line"></i></span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(aboutTitle))
+                            {
+                                <h2 class="sec-title">@aboutTitle</h2>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(aboutDesc))
+                            {
+                                <p class="sec-text">@aboutDesc</p>
+                            }
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(aboutBtn))
+                        {
+                            <div class="btn-group mt-50">
+                                <a href="@ResolveUrl(Model.About.ButtonLink)" class="btn">@aboutBtn <i class="ri-arrow-right-up-line"></i></a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (IsSectionVisible(HomepageSections.Services) && (Model.ServiceSection is not null || Model.Services.Count > 0))
+{
+    var serviceLabel = L(Model.ServiceSection?.SectionLabel, Model.ServiceSection?.SectionLabelAr);
+    var serviceTitle = L(Model.ServiceSection?.Title, Model.ServiceSection?.TitleAr);
+
+    <div class="space-hd-bottom pb-0">
+        <div class="service-area-6 space overflow-hidden position-relative">
+            <div class="section-animation-shape1-1 shape-mockup animation-infinite" data-top="0" data-bg-src="@assetBase/img/shape/global-line-shape1.png"></div>
+            <div class="container">
+                <div class="service-card-wrap6">
+                    @if (!string.IsNullOrWhiteSpace(serviceLabel) || !string.IsNullOrWhiteSpace(serviceTitle))
+                    {
+                        <div class="row justify-content-center">
+                            <div class="col-lg-6">
+                                <div class="title-area text-center mb-50">
+                                    @if (!string.IsNullOrWhiteSpace(serviceLabel))
+                                    {
+                                        <span class="sub-title text-theme">@serviceLabel <i class="ri-arrow-right-down-line"></i></span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(serviceTitle))
+                                    {
+                                        <h2 class="sec-title">@serviceTitle</h2>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.Services.Count > 0)
+                    {
+                        <div class="row global-carousel service-slider6" data-slide-show="3" data-md-slide-show="2" data-dots="true" data-xl-dots="true" data-ml-dots="true" data-lg-dots="true" data-md-dots="true">
+                            @foreach (var service in Model.Services)
+                            {
+                                var sTitle = L(service.Title, service.TitleAr);
+                                var sDesc = L(service.ShortDescription, service.ShortDescriptionAr);
+                                var sBtn = L(service.ButtonText, service.ButtonTextAr);
+                                var sUrl = ResolveUrl($"/services/{service.PageUrl}");
+
+                                <div class="col-xxl-auto col-xl-4 col-md-6">
+                                    <div class="service-card style6">
+                                        @if (!string.IsNullOrWhiteSpace(service.CardImagePath))
+                                        {
+                                            <div class="service-card-thumb">
+                                                <img src="@service.CardImagePath" alt="@(service.CardImageAltText ?? sTitle)">
+                                            </div>
+                                        }
+                                        <div class="service-card_content">
+                                            <h4 class="service-card_title"><a href="@sUrl">@sTitle</a></h4>
+                                            @if (!string.IsNullOrWhiteSpace(sDesc))
+                                            {
+                                                <p class="service-card_text">@sDesc</p>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(sBtn))
+                                            {
+                                                <div class="btn-group">
+                                                    <a href="@sUrl" class="btn">@sBtn <i class="ri-arrow-right-up-line"></i></a>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (showProjectsOrCounters)
+{
+    <div class="bg-shape">
+        @if (IsSectionVisible(HomepageSections.Projects) && (Model.ProjectSection is not null || Model.Projects.Count > 0))
+        {
+            var projLabel = L(Model.ProjectSection?.SectionLabel, Model.ProjectSection?.SectionLabelAr);
+            var projTitle = L(Model.ProjectSection?.Title, Model.ProjectSection?.TitleAr);
+
+            <div class="portfolio-area-4 space-top pt-0 pb-0">
+                <div class="container">
+                    <div class="row justify-content-between align-items-center">
+                        <div class="col-lg-7">
+                            <div class="title-area text-lg-start text-center">
+                                @if (!string.IsNullOrWhiteSpace(projLabel))
+                                {
+                                    <span class="sub-title text-theme">@projLabel <i class="ri-arrow-right-down-line"></i></span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(projTitle))
+                                {
+                                    <h2 class="sec-title">@projTitle</h2>
+                                }
+                            </div>
+                        </div>
+                        @if (Model.Projects.Count > 0)
+                        {
+                            <div class="col-lg-auto">
+                                <div class="sec-btn">
+                                    <div class="icon-box">
+                                        <button data-slick-prev=".portfolio-slider4" class="slick-arrow default style2"><i class="ri-arrow-left-line"></i></button>
+                                        <button data-slick-next=".portfolio-slider4" class="slick-arrow default style2"><i class="ri-arrow-right-line"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.Projects.Count > 0)
+                    {
+                        <div class="overflow-hidden">
+                            <div class="row gy-30 gx-30 global-carousel portfolio-slider4" data-slide-show="3" data-ml-slide-show="2" data-lg-slide-show="2" data-md-slide-show="2">
+                                @foreach (var project in Model.Projects)
+                                {
+                                    var pTitle = L(project.Title, project.TitleAr);
+                                    var pSector = L(project.SectorLabel, project.SectorLabelAr);
+                                    var pUrl = ResolveUrl($"/projects/{project.PageUrl}");
+
+                                    <div class="col-lg-4">
+                                        <div class="portfolio-card style4">
+                                            @if (!string.IsNullOrWhiteSpace(project.CardImagePath))
+                                            {
+                                                <div class="portfolio-card-thumb">
+                                                    <img src="@project.CardImagePath" alt="@(project.CardImageAltText ?? pTitle)">
+                                                </div>
+                                            }
+                                            <div class="portfolio-card-details">
+                                                @if (!string.IsNullOrWhiteSpace(pSector))
+                                                {
+                                                    <span class="portfolio-card-subtitle">@pSector</span>
+                                                }
+                                                <h4 class="portfolio-card-title"><a href="@pUrl">@pTitle</a></h4>
+                                            </div>
+                                            <a href="@pUrl" class="icon-btn">
+                                                <i class="ri-arrow-right-line"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (IsSectionVisible(HomepageSections.Counters) && Model.Counters.Count > 0)
+        {
+            <div class="counter-area-1 space">
+                <div class="container">
+                    <div class="row justify-content-between gy-40">
+                        @foreach (var counter in Model.Counters)
+                        {
+                            var suffix = L(counter.Suffix, counter.SuffixAr);
+                            var label = L(counter.Label, counter.LabelAr);
+                            <div class="col-auto">
+                                <div class="counter-card">
+                                    <h2 class="counter-card_number"><span class="counter-number">@counter.Value</span>@suffix</h2>
+                                    <p class="counter-card_text">@label</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (showCtaOrNews)
+{
+    <div class="bg-shape">
+        @if (IsSectionVisible(HomepageSections.CallToAction) && Model.CallToAction is not null)
+        {
+            var ctaSub = L(Model.CallToAction.SubTitle, Model.CallToAction.SubTitleAr);
+            var ctaTitle = L(Model.CallToAction.Title, Model.CallToAction.TitleAr);
+            var ctaHighlight = L(Model.CallToAction.TitleHighlight, Model.CallToAction.TitleHighlightAr);
+            var ctaBtn = L(Model.CallToAction.ButtonText, Model.CallToAction.ButtonTextAr);
+
+            <div class="cta-area-4 space-top pt-0">
+                <div class="container">
+                    <div class="cta-wrap4 text-center" data-bg-src="@Model.CallToAction.BackgroundImagePath" data-overlay="title" data-opacity="6">
+                        <div class="title-area mb-30">
+                            @if (!string.IsNullOrWhiteSpace(ctaSub))
+                            {
+                                <span class="sub-title text-white">@ctaSub</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(ctaTitle))
+                            {
+                                <h2 class="cta-title style2">@ctaTitle</h2>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(ctaHighlight))
+                            {
+                                <h3 class="cta-title text-white">@ctaHighlight</h3>
+                            }
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(ctaBtn))
+                        {
+                            <div class="btn-wrap justify-content-center">
+                                <a href="@ResolveUrl(Model.CallToAction.ButtonLink)" class="btn style2">@ctaBtn <i class="ri-arrow-right-up-line"></i></a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (IsSectionVisible(HomepageSections.News) && (Model.NewsSection is not null || Model.NewsArticles.Count > 0))
+        {
+            var newsLabel = L(Model.NewsSection?.SectionLabel, Model.NewsSection?.SectionLabelAr);
+            var newsTitle = L(Model.NewsSection?.Title, Model.NewsSection?.TitleAr);
+
+            <section class="blog-area-4 space">
+                <div class="container">
+                    <div class="row justify-content-lg-between justify-content-center align-items-center">
+                        <div class="col-lg-6">
+                            <div class="title-area text-lg-start text-center">
+                                @if (!string.IsNullOrWhiteSpace(newsLabel))
+                                {
+                                    <span class="sub-title text-theme">@newsLabel <i class="ri-arrow-right-down-line"></i></span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(newsTitle))
+                                {
+                                    <h2 class="sec-title">@newsTitle</h2>
+                                }
+                            </div>
+                        </div>
+                        @if (Model.NewsArticles.Count > 0)
+                        {
+                            <div class="col-md-auto">
+                                <div class="sec-btn">
+                                    <div class="icon-box">
+                                        <button data-slick-prev=".blog-slider4" class="slick-arrow default style2"><i class="ri-arrow-left-line"></i></button>
+                                        <button data-slick-next=".blog-slider4" class="slick-arrow default style2"><i class="ri-arrow-right-line"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.NewsArticles.Count > 0)
+                    {
+                        <div class="row global-carousel blog-slider4 slider-shadow" data-slide-show="3" data-lg-slide-show="3" data-md-slide-show="2" data-sm-slide-show="1" data-xs-slide-show="1" data-dots="false">
+                            @foreach (var article in Model.NewsArticles)
+                            {
+                                var nTitle = L(article.Title, article.TitleAr);
+                                var nCategory = L(article.Category, article.CategoryAr);
+                                var nUrl = ResolveUrl($"/news/{article.PageUrl}");
+                                var dayText = article.PublishedDate.ToString("dd", CultureInfo.InvariantCulture);
+                                var monthText = article.PublishedDate.ToString("MMM", CultureInfo.InvariantCulture).ToUpperInvariant();
+
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="blog-card style4">
+                                        <div class="blog-img">
+                                            @if (!string.IsNullOrWhiteSpace(article.CardImagePath))
+                                            {
+                                                <img src="@article.CardImagePath" alt="@(article.CardImageAltText ?? nTitle)">
+                                            }
+                                            <div class="blog-date">
+                                                <a href="@nUrl"><span>@dayText</span>@monthText</a>
+                                            </div>
+                                        </div>
+                                        <div class="blog-content">
+                                            @if (!string.IsNullOrWhiteSpace(nCategory))
+                                            {
+                                                <div class="blog-meta">
+                                                    <a href="@nUrl">@nCategory</a>
+                                                </div>
+                                            }
+                                            <h3 class="blog-title"><a href="@nUrl">@nTitle</a></h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+}
+
+@if (showClientsOrCerts)
+{
+    <div class="client-area-4 bg-smoke" data-bg-src="@assetBase/img/bg/client-bg4-1.png">
+        <div class="container">
+            @if (IsSectionVisible(HomepageSections.Clients) && Model.Clients.Count > 0)
+            {
+                <div class="row global-carousel client-slider2 space text-center" data-slide-show="5" data-lg-slide-show="4" data-md-slide-show="3" data-sm-slide-show="2">
+                    @foreach (var client in Model.Clients)
+                    {
+                        var cName = L(client.Name, client.NameAr);
+                        <div class="col-lg-auto">
+                            <div class="client-logo">
+                                @if (!string.IsNullOrWhiteSpace(client.WebsiteUrl))
+                                {
+                                    <a href="@client.WebsiteUrl" target="_blank" rel="noopener"><img src="@client.LogoPath" alt="@(client.LogoAltText ?? cName)"></a>
+                                }
+                                else
+                                {
+                                    <a><img src="@client.LogoPath" alt="@(client.LogoAltText ?? cName)"></a>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (IsSectionVisible(HomepageSections.Certifications) && Model.Certifications.Count > 0)
+            {
+                <div class="subscribe-area-4">
+                    <div class="row justify-content-center g-4">
+                        @foreach (var cert in Model.Certifications)
+                        {
+                            var certTitle = L(cert.Title, cert.TitleAr);
+                            <div class="col-auto">
+                                <div class="subscribe-thumb4-1">
+                                    <img src="@cert.ImagePath" alt="@(cert.AltText ?? certTitle)">
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

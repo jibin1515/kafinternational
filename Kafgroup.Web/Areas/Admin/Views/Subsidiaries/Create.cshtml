@@ -1,0 +1,23 @@
+@model SubsidiaryFormModel
+@{
+    ViewData["Title"] = "Add Subsidiary";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Add Subsidiary</h2>
+            <p class="admin-card-subtitle">Create a new subsidiary entry with logo, bilingual title &amp; description, and link button.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Subsidiaries" asp-action="Index" class="btn-admin-secondary">Back to Subsidiaries</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Subsidiaries" asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <partial name="_SubsidiaryFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="Subsidiaries" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Create Subsidiary</button>
+        </div>
+    </form>
+</div>

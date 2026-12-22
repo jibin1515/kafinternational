@@ -1,0 +1,24 @@
+@model NewsGalleryImageFormModel
+@{
+    ViewData["Title"] = $"Add Gallery Image - {Model.ArticleTitle}";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Add Gallery Image &mdash; @Model.ArticleTitle</h2>
+            <p class="admin-card-subtitle">Upload a photo to appear in the bottom 2-column image row on the news details page.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="News" asp-action="Gallery" asp-route-id="@Model.NewsArticleId" class="btn-admin-secondary">Back to Gallery</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="News" asp-action="CreateGalleryImage" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="NewsArticleId" />
+        <partial name="_GalleryImageFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="News" asp-action="Gallery" asp-route-id="@Model.NewsArticleId" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Upload Gallery Image</button>
+        </div>
+    </form>
+</div>

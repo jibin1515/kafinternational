@@ -1,0 +1,24 @@
+@model ServiceFeatureFormModel
+@{
+    ViewData["Title"] = $"Add Step - {Model.ServiceTitle}";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Add Process Step &mdash; @Model.ServiceTitle</h2>
+            <p class="admin-card-subtitle">Numbered feature step displayed on the service details page.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Services" asp-action="Features" asp-route-id="@Model.ServiceId" class="btn-admin-secondary">Back to Steps</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Services" asp-action="CreateFeature" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ServiceId" />
+        <partial name="_FeatureFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="Services" asp-action="Features" asp-route-id="@Model.ServiceId" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Add Step</button>
+        </div>
+    </form>
+</div>

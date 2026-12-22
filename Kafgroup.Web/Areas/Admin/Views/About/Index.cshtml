@@ -1,0 +1,345 @@
+@model AboutAdminDashboardDto
+@{
+    ViewData["Title"] = "About Page Management";
+    var introActive = Model.Intro?.IsActive ?? true;
+    var whyActive = Model.WhyChoose?.IsActive ?? true;
+    var foundationActive = Model.Foundation?.IsActive ?? true;
+}
+
+<div class="admin-quick-nav">
+    <a href="#section-about-intro" class="admin-quick-chip">1. About Intro</a>
+    <a href="#section-why-choose" class="admin-quick-chip">2. Why Choose Us</a>
+    <a href="#section-foundation" class="admin-quick-chip">3. Vision, Mission &amp; Values</a>
+</div>
+
+
+<!-- 1. ABOUT INTRO -->
+<section id="section-about-intro" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = "Intro",
+        Order = 1,
+        Title = "About Intro Section",
+        Subtitle = "Company overview, main image, and years of experience counter badge.",
+        IsActive = introActive
+    }' />
+
+    <form asp-area="Admin" asp-controller="About" asp-action="SaveIntro" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(introActive ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag en">EN</span></label>
+                <input type="text" name="SectionLabel" class="admin-input" value="@Model.Intro?.SectionLabel" placeholder="ABOUT US" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="SectionLabelAr" class="admin-input dir-rtl" value="@Model.Intro?.SectionLabelAr" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.Intro?.Title" placeholder="WE BUILDING EVERYTHING THAT YOU NEEDED" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.Intro?.TitleAr" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Description <span class="lang-tag en">EN</span></label>
+                <textarea name="Description" class="admin-textarea" data-clean-rte="true">@Model.Intro?.Description</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Description <span class="lang-tag ar">AR</span></label>
+                <textarea name="DescriptionAr" class="admin-textarea dir-rtl" data-clean-rte="true" data-rte-dir="rtl">@Model.Intro?.DescriptionAr</textarea>
+            </div>
+
+            <div class="col-md-4">
+                <label class="admin-form-label">Experience Value</label>
+                <input type="text" name="ExperienceValue" class="admin-input" value="@Model.Intro?.ExperienceValue" placeholder="24" />
+            </div>
+            <div class="col-md-4">
+                <label class="admin-form-label">Experience Suffix <span class="lang-tag en">EN</span></label>
+                <input type="text" name="ExperienceSuffix" class="admin-input" value="@Model.Intro?.ExperienceSuffix" placeholder="+" />
+            </div>
+            <div class="col-md-4">
+                <label class="admin-form-label">Experience Suffix <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="ExperienceSuffixAr" class="admin-input dir-rtl" value="@Model.Intro?.ExperienceSuffixAr" placeholder="+" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="admin-form-label">Experience Label <span class="lang-tag en">EN</span></label>
+                <input type="text" name="ExperienceLabel" class="admin-input" value="@Model.Intro?.ExperienceLabel" placeholder="Years of Experience" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Experience Label <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="ExperienceLabelAr" class="admin-input dir-rtl" value="@Model.Intro?.ExperienceLabelAr" />
+            </div>
+
+            <div class="col-md-6">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "About Main Image",
+                    FileInputName = "ImageFile",
+                    FileInputId = "aboutIntroImageFile",
+                    PreviewContainerId = "aboutIntroImagePreviewContainer",
+                    PreviewImgId = "aboutIntroImagePreview",
+                    RemoveButtonId = "removeAboutIntroImageButton",
+                    RemoveInputName = "RemoveMainImage",
+                    RemoveInputId = "removeAboutIntroImage",
+                    ExistingPath = Model.Intro?.ImagePath
+                }' />
+                <label class="admin-form-label">Image Alt Text</label>
+                <input type="text" name="ImageAltText" class="admin-input" value="@Model.Intro?.ImageAltText" />
+            </div>
+
+            <div class="col-md-6">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Experience Badge Icon",
+                    FileInputName = "ExperienceIconFile",
+                    FileInputId = "aboutExpIconFile",
+                    PreviewContainerId = "aboutExpIconPreviewContainer",
+                    PreviewImgId = "aboutExpIconPreview",
+                    RemoveButtonId = "removeAboutExpIconButton",
+                    RemoveInputName = "RemoveExperienceIconImage",
+                    RemoveInputId = "removeAboutExpIcon",
+                    ExistingPath = Model.Intro?.ExperienceIconPath
+                }' />
+                <label class="admin-form-label">Experience Icon Alt Text</label>
+                <input type="text" name="ExperienceIconAltText" class="admin-input" value="@Model.Intro?.ExperienceIconAltText" />
+            </div>
+        </div>
+        <div class="mt-3 text-end">
+            <button type="submit" class="btn-admin-primary">Save About Intro</button>
+        </div>
+    </form>
+</section>
+
+<!-- 2. WHY CHOOSE US -->
+<section id="section-why-choose" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = "WhyChoose",
+        Order = 2,
+        Title = "Why Choose Us Section",
+        Subtitle = "Section header, center image, and one record per feature card (Left & Right columns).",
+        IsActive = whyActive,
+        ActionUrl = Url.Action("CreateWhyChooseItem", "About", new { area = "Admin" }),
+        ActionLabel = "+ Add Feature Card"
+    }' />
+
+    <form asp-area="Admin" asp-controller="About" asp-action="SaveWhyChoose" method="post" enctype="multipart/form-data" class="mb-4 pb-3 border-bottom">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(whyActive ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag en">EN</span></label>
+                <input type="text" name="SectionLabel" class="admin-input" value="@Model.WhyChoose?.SectionLabel" placeholder="Why Choose Us" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="SectionLabelAr" class="admin-input dir-rtl" value="@Model.WhyChoose?.SectionLabelAr" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.WhyChoose?.Title" placeholder="High Quality Innovate Design" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.WhyChoose?.TitleAr" />
+            </div>
+            <div class="col-md-6">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Center Image",
+                    FileInputName = "ImageFile",
+                    FileInputId = "wcuCenterImageFile",
+                    PreviewContainerId = "wcuCenterImagePreviewContainer",
+                    PreviewImgId = "wcuCenterImagePreview",
+                    RemoveButtonId = "removeWcuCenterImageButton",
+                    RemoveInputName = "removeImage",
+                    RemoveInputId = "removeWcuCenterImage",
+                    ExistingPath = Model.WhyChoose?.CenterImagePath
+                }' />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Center Image Alt Text</label>
+                <input type="text" name="CenterImageAltText" class="admin-input" value="@Model.WhyChoose?.CenterImageAltText" />
+            </div>
+        </div>
+        <div class="mt-3 text-end">
+            <button type="submit" class="btn-admin-primary">Save Why Choose Header</button>
+        </div>
+    </form>
+
+    @if (Model.WhyChooseItems.Count == 0)
+    {
+        <div class="admin-empty-state">No Why Choose Us feature cards created yet. Click <strong>+ Add Feature Card</strong> to create one.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px; text-align: center;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Side</th>
+                        <th>Title (EN)</th>
+                        <th>Title (AR)</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="whyChooseItemsTableBody">
+                    @foreach (var item in Model.WhyChooseItems)
+                    {
+                        <tr data-id="@item.Id">
+                            <td class="drag-handle-cell" title="Drag to reorder">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@item.DisplayOrder</span></td>
+                            <td>@item.ColumnSide</td>
+                            <td><div class="fw-semibold">@item.Title</div></td>
+                            <td><div class="small text-secondary dir-rtl">@item.TitleAr</div></td>
+                            <td>
+                                <span class="status-pill @(item.IsActive ? "active" : "inactive")">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <partial name="_TableRowActions" model='new TableRowActionsModel { Id = item.Id, EditAction = "EditWhyChooseItem", DeleteAction = "DeleteWhyChooseItem" }' />
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<!-- 3. VISION, MISSION & VALUES -->
+<section id="section-foundation" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = "Foundation",
+        Order = 3,
+        Title = "Vision, Mission & Values (Our Foundation)",
+        Subtitle = "Section background/header and one record per interactive tab.",
+        IsActive = foundationActive,
+        ActionUrl = Url.Action("CreateFoundationItem", "About", new { area = "Admin" }),
+        ActionLabel = "+ Add Foundation Tab"
+    }' />
+
+    <form asp-area="Admin" asp-controller="About" asp-action="SaveFoundation" method="post" enctype="multipart/form-data" class="mb-4 pb-3 border-bottom">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(foundationActive ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag en">EN</span></label>
+                <input type="text" name="SectionLabel" class="admin-input" value="@Model.Foundation?.SectionLabel" placeholder="Our Foundation" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="SectionLabelAr" class="admin-input dir-rtl" value="@Model.Foundation?.SectionLabelAr" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.Foundation?.Title" placeholder="Vision Mission Values" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.Foundation?.TitleAr" />
+            </div>
+            <div class="col-md-6">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Section Background Image",
+                    FileInputName = "ImageFile",
+                    FileInputId = "foundationBgImageFile",
+                    PreviewContainerId = "foundationBgImagePreviewContainer",
+                    PreviewImgId = "foundationBgImagePreview",
+                    RemoveButtonId = "removeFoundationBgImageButton",
+                    RemoveInputName = "removeImage",
+                    RemoveInputId = "removeFoundationBgImage",
+                    ExistingPath = Model.Foundation?.BackgroundImagePath
+                }' />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Background Image Alt Text</label>
+                <input type="text" name="BackgroundImageAltText" class="admin-input" value="@Model.Foundation?.BackgroundImageAltText" />
+            </div>
+        </div>
+        <div class="mt-3 text-end">
+            <button type="submit" class="btn-admin-primary">Save Foundation Header</button>
+        </div>
+    </form>
+
+    @if (Model.FoundationItems.Count == 0)
+    {
+        <div class="admin-empty-state">No foundation tabs created yet. Click <strong>+ Add Foundation Tab</strong> to create Vision, Mission, or Values.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px; text-align: center;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Image</th>
+                        <th>Tab Title (EN)</th>
+                        <th>Tab Title (AR)</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="foundationItemsTableBody">
+                    @foreach (var item in Model.FoundationItems)
+                    {
+                        <tr data-id="@item.Id">
+                            <td class="drag-handle-cell" title="Drag to reorder">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@item.DisplayOrder</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                                {
+                                    <img src="@item.ImagePath" alt="@item.ImageAltText" class="table-thumb" />
+                                }
+                                else
+                                {
+                                    <span class="text-secondary small">No image</span>
+                                }
+                            </td>
+                            <td><div class="fw-semibold">@item.TabTitle</div></td>
+                            <td><div class="small text-secondary dir-rtl">@item.TabTitleAr</div></td>
+                            <td>
+                                <span class="status-pill @(item.IsActive ? "active" : "inactive")">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <partial name="_TableRowActions" model='new TableRowActionsModel { Id = item.Id, EditAction = "EditFoundationItem", DeleteAction = "DeleteFoundationItem" }' />
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initCleanRichTextEditors();
+            bindSectionToggles("@Url.Action("ToggleSection", "About", new { area = "Admin" })");
+            initSwapSortableTable("#whyChooseItemsTableBody", "/Admin/About/UpdateWhyChooseItemOrders");
+            initSwapSortableTable("#foundationItemsTableBody", "/Admin/About/UpdateFoundationItemOrders");
+        });
+    </script>
+}

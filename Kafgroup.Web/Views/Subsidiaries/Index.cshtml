@@ -1,0 +1,104 @@
+@model Kafgroup.Application.DTOs.SubsidiaryPublicPageDto
+@{
+    var assetBase = Model.IsArabic ? "/ar/assets" : "/en/assets";
+    var homeHref = Model.IsArabic ? "/ar" : "/";
+    string L(string? en, string? ar) => Model.IsArabic && !string.IsNullOrWhiteSpace(ar) ? ar : (en ?? string.Empty);
+
+    var bannerBg = string.IsNullOrWhiteSpace(Model.PageBanner?.BannerImagePath) ? null : Model.PageBanner.BannerImagePath;
+    var bannerTitle = L(Model.PageBanner?.BannerTitle, Model.PageBanner?.BannerTitleAr);
+    if (string.IsNullOrWhiteSpace(bannerTitle))
+    {
+        bannerTitle = Model.IsArabic ? "الشركات التابعة" : "Subsidiaries";
+    }
+
+    var breadcrumbLabel = L(Model.PageBanner?.BreadcrumbLabel, Model.PageBanner?.BreadcrumbLabelAr);
+    if (string.IsNullOrWhiteSpace(breadcrumbLabel))
+    {
+        breadcrumbLabel = bannerTitle;
+    }
+
+    var defaultBtnText = Model.IsArabic ? "زيارة الموقع" : "Visit Site";
+}
+
+<div class="breadcumb-wrapper" data-bg-src="@bannerBg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcumb-content">
+                    <h1 class="breadcumb-title">@bannerTitle</h1>
+                    <ul class="breadcumb-menu">
+                        <li><a href="@homeHref"><i class="ri-home-4-fill"></i> @(Model.IsArabic ? "الرئيسية" : "HOME")</a></li>
+                        <li class="active">@breadcrumbLabel</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--Subsidiaries Area-->
+<div class="about-area-1 space pb-0 overflow-hidden">
+    <div class="section-animation-shape1-1 shape-mockup animation-infinite" data-top="0" data-bg-src="@assetBase/img/shape/global-line-shape1.png"></div>
+    <div class="container">
+        @if (Model.Subsidiaries.Count == 0)
+        {
+            <div class="py-5 text-center mb-80">
+                <h2 class="sec-title mb-3">@bannerTitle</h2>
+                <p class="sec-text">@(Model.IsArabic ? "لم تتم إضافة شركات تابعة بعد." : "Subsidiaries have not been added yet.")</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var item in Model.Subsidiaries)
+            {
+                var sTitle = L(item.Title, item.TitleAr);
+                var sDesc = L(item.Description, item.DescriptionAr);
+                var sBtn = L(item.ButtonText, item.ButtonTextAr);
+                var hasLogo = !string.IsNullOrWhiteSpace(item.LogoPath);
+                var hasUrl = !string.IsNullOrWhiteSpace(item.ButtonUrl);
+                var showButton = !string.IsNullOrWhiteSpace(sBtn) || hasUrl;
+                if (showButton && string.IsNullOrWhiteSpace(sBtn))
+                {
+                    sBtn = defaultBtnText;
+                }
+                var href = hasUrl ? item.ButtonUrl : "#";
+                var openNewTab = item.OpenInNewTab && hasUrl;
+
+                <div class="row gx-60 mb-100 align-items-center">
+                    @if (hasLogo)
+                    {
+                        <div class="col-xl-5">
+                            <div class="mb-40 mb-lg-0">
+                                <div class="about-img-1 subimg">
+                                    <img src="@item.LogoPath" alt="@(item.LogoAltText ?? sTitle)">
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    <div class="@(hasLogo ? "col-xl-7" : "col-12")">
+                        <div class="about-content-wrap1 subwraptext">
+                            <div class="title-area mb-25">
+                                <h2 class="sec-title">@sTitle</h2>
+                                @if (!string.IsNullOrWhiteSpace(sDesc))
+                                {
+                                    <p class="sec-text" style="white-space: pre-line;">@sDesc</p>
+                                }
+                            </div>
+                            @if (showButton)
+                            {
+                                <div class="btn-group mt-30">
+                                    <a href="@href"
+                                       class="btn style3"
+                                       target="@(openNewTab ? "_blank" : null)"
+                                       rel="@(openNewTab ? "noopener noreferrer" : null)">
+                                        @sBtn <i class="ri-arrow-right-up-line"></i>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

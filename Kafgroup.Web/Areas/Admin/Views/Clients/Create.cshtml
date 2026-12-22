@@ -1,0 +1,23 @@
+@model ClientFormModel
+@{
+    ViewData["Title"] = "Add Client / Partner Logo";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Add Client / Partner Logo</h2>
+            <p class="admin-card-subtitle">Select Our Partners or Our Clients and upload the logo.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Clients" asp-action="Index" class="btn-admin-secondary">Back to Clients &amp; Partners</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Clients" asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <partial name="_ClientFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="Clients" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Add Logo</button>
+        </div>
+    </form>
+</div>

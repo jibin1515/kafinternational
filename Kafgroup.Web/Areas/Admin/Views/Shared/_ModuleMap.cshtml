@@ -1,0 +1,8 @@
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@inject IFileVersionProvider FileVersions
+@{
+    var commonPath = "/js/admin/analytics-common.js";
+    var commonUrl = FileVersions.AddFileVersionToPath(Context.Request.PathBase, commonPath);
+}
+<script type="importmap">@Html.Raw("{\"imports\":{\"" + Context.Request.PathBase + commonPath + "\":\"" + commonUrl + "\"}}")</script>
+<link rel="modulepreload" href="@commonUrl" />

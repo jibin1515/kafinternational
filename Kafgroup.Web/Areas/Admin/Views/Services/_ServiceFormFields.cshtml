@@ -1,0 +1,161 @@
+@model ServiceFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Title" class="admin-form-label">Service Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="Title" class="admin-input" placeholder="Civil Works" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TitleAr" class="admin-form-label">Service Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TitleAr" class="admin-input dir-rtl" placeholder="الأعمال المدنية" />
+        <span asp-validation-for="TitleAr" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="PageUrl" class="admin-form-label">URL Slug</label>
+        <input asp-for="PageUrl" class="admin-input" placeholder="civil-works" />
+        <span asp-validation-for="PageUrl" class="text-danger small d-block"></span>
+        <div class="small text-secondary mt-1">
+            Canonical EN: <code>/services/<span data-slug-preview>@(string.IsNullOrWhiteSpace(Model.PageUrl) ? "your-service-slug" : Model.PageUrl)</span></code><br />
+            Canonical AR: <code>/ar/services/<span data-slug-preview>@(string.IsNullOrWhiteSpace(Model.PageUrl) ? "your-service-slug" : Model.PageUrl)</span></code>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="ButtonText" class="admin-form-label">Card Button Text <span class="lang-tag en">EN</span></label>
+        <input asp-for="ButtonText" class="admin-input" placeholder="EXPLORE SERVICE" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="ButtonTextAr" class="admin-form-label">Card Button Text <span class="lang-tag ar">AR</span></label>
+        <input asp-for="ButtonTextAr" class="admin-input dir-rtl" placeholder="استكشف الخدمة" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="ShortDescription" class="admin-form-label">Short Card Description <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="ShortDescription" rows="3" class="admin-textarea" placeholder="Short summary shown on Homepage & Services cards..."></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ShortDescriptionAr" class="admin-form-label">Short Card Description <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="ShortDescriptionAr" rows="3" class="admin-textarea dir-rtl"></textarea>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Overview" class="admin-form-label">Details Page Overview <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="Overview" class="admin-textarea" data-clean-rte="true"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="OverviewAr" class="admin-form-label">Details Page Overview <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="OverviewAr" class="admin-textarea dir-rtl" data-clean-rte="true" data-rte-dir="rtl"></textarea>
+    </div>
+
+    <div class="col-12 mt-4">
+        <h3 class="h6 fw-bold mb-1">Service Images</h3>
+        <div class="small text-secondary mb-2">Upload the top hero banner for the details page, card thumbnail for listings, main content header image, and process side image.</div>
+    </div>
+
+    <div class="col-md-6">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Details Page Banner Image",
+            FileInputName = "BannerImageFile",
+            FileInputId = "bannerImageFile",
+            PreviewContainerId = "bannerImagePreviewContainer",
+            PreviewImgId = "bannerImagePreview",
+            RemoveButtonId = "removeBannerImageButton",
+            RemoveInputName = "RemoveBannerImage",
+            RemoveInputId = "removeBannerImage",
+            ExistingPath = Model.BannerImagePath,
+            HelpText = "Hero banner background on this service\x27s details page (falls back to the main Services banner in Pages if empty)."
+        }' />
+        <label asp-for="BannerImageAltText" class="admin-form-label">Details Banner Alt Text</label>
+        <input asp-for="BannerImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-6">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Card Thumbnail Image",
+            FileInputName = "CardImageFile",
+            FileInputId = "cardImageFile",
+            PreviewContainerId = "cardImagePreviewContainer",
+            PreviewImgId = "cardImagePreview",
+            RemoveButtonId = "removeCardImageButton",
+            RemoveInputName = "RemoveCardImage",
+            RemoveInputId = "removeCardImage",
+            ExistingPath = Model.CardImagePath,
+            HelpText = "Shown on the main /services listing and Homepage Services carousel."
+        }' />
+        <label asp-for="CardImageAltText" class="admin-form-label">Card Image Alt Text</label>
+        <input asp-for="CardImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-6">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Details Top Content Image",
+            FileInputName = "DetailImageFile",
+            FileInputId = "detailImageFile",
+            PreviewContainerId = "detailImagePreviewContainer",
+            PreviewImgId = "detailImagePreview",
+            RemoveButtonId = "removeDetailImageButton",
+            RemoveInputName = "RemoveDetailImage",
+            RemoveInputId = "removeDetailImage",
+            ExistingPath = Model.DetailImagePath,
+            HelpText = "Wide featured image inside the details page body above the overview."
+        }' />
+        <label asp-for="DetailImageAltText" class="admin-form-label">Details Content Image Alt Text</label>
+        <input asp-for="DetailImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-6">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Process Steps Side Image",
+            FileInputName = "ProcessImageFile",
+            FileInputId = "processImageFile",
+            PreviewContainerId = "processImagePreviewContainer",
+            PreviewImgId = "processImagePreview",
+            RemoveButtonId = "removeProcessImageButton",
+            RemoveInputName = "RemoveProcessImage",
+            RemoveInputId = "removeProcessImage",
+            ExistingPath = Model.ProcessImagePath,
+            HelpText = "Secondary image displayed next to the numbered 01, 02, 03... process steps."
+        }' />
+        <label asp-for="ProcessImageAltText" class="admin-form-label">Process Image Alt Text</label>
+        <input asp-for="ProcessImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-6 pt-2">
+        <div class="form-check form-switch">
+            <input asp-for="ShowOnHome" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="ShowOnHome" class="form-check-label">Show in Homepage Services Carousel</label>
+        </div>
+    </div>
+    <div class="col-md-6 pt-2">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Active (Visible on Public Website)</label>
+        </div>
+    </div>
+
+    <div class="col-12 mt-4">
+        <h3 class="h6 fw-bold mb-1">Detail Page SEO Metadata</h3>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="MetaTitle" class="admin-form-label">SEO Meta Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="MetaTitle" class="admin-input" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MetaTitleAr" class="admin-form-label">SEO Meta Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="MetaTitleAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="MetaDescription" class="admin-form-label">SEO Meta Description <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="MetaDescription" rows="3" class="admin-textarea"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MetaDescriptionAr" class="admin-form-label">SEO Meta Description <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="MetaDescriptionAr" rows="3" class="admin-textarea dir-rtl"></textarea>
+    </div>
+</div>

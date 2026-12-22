@@ -1,0 +1,85 @@
+@model ClientAdminIndexDto
+@{
+    ViewData["Title"] = "Clients & Partners Management";
+}
+
+
+<div class="admin-card">
+    @Html.AntiForgeryToken()
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Clients &amp; Partners Logos</h2>
+            <p class="admin-card-subtitle">Manage logos under Our Partners and Our Clients (also used by Homepage Section 10). Drag rows to swap display order.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Clients" asp-action="Create" class="btn-admin-primary">+ Add Logo</a>
+    </div>
+
+    @if (Model.Clients.Count == 0)
+    {
+        <div class="admin-empty-state">No client or partner logos added yet. Click <strong>+ Add Logo</strong> to upload your first entry.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px; text-align: center;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Logo</th>
+                        <th>Title</th>
+                        <th>Alt Text</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="clientsTableBody">
+                    @foreach (var item in Model.Clients)
+                    {
+                        var isPartner = ClientGroups.Normalize(item.Type) == ClientGroups.Partner;
+                        <tr data-id="@item.Id">
+                            <td class="drag-handle-cell" title="Drag to reorder">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@item.DisplayOrder</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.LogoPath))
+                                {
+                                    <img src="@item.LogoPath" alt="@(item.LogoAltText ?? ClientGroups.GetDisplayLabel(item.Type))" class="table-thumb" />
+                                }
+                                else
+                                {
+                                    <span class="text-secondary small">No logo</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="lang-tag @(isPartner ? "ar" : "en")" style="margin: 0;">@ClientGroups.GetDisplayLabel(item.Type)</span>
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(item.LogoAltText) ? "-" : item.LogoAltText)</td>
+                            <td>
+                                <span class="status-pill @(item.IsActive ? "active" : "inactive")">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <partial name="_TableRowActions" model='new TableRowActionsModel { Id = item.Id, EditAction = "Edit", DeleteAction = "Delete" }' />
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initSwapSortableTable("#clientsTableBody", "/Admin/Clients/UpdateClientOrders");
+        });
+    </script>
+}

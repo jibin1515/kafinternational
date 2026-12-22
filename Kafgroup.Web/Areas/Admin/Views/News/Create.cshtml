@@ -1,0 +1,31 @@
+@model NewsFormModel
+@{
+    ViewData["Title"] = "Add News Article";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Add News Article</h2>
+            <p class="admin-card-subtitle">Create a new news article for /news, Homepage Section 9, and its details page.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="News" asp-action="Index" class="btn-admin-secondary">Back to News</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="News" asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <partial name="_NewsFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="News" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Create Article</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initSlugPreview("#Title", "#PageUrl", "[data-slug-preview]");
+        });
+    </script>
+}

@@ -1,0 +1,55 @@
+@model AboutFoundationItemFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="TabTitle" class="admin-form-label">Tab Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="TabTitle" class="admin-input" placeholder="Our Vision" />
+        <span asp-validation-for="TabTitle" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TabTitleAr" class="admin-form-label">Tab Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TabTitleAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="ContentTitle" class="admin-form-label">Content Heading <span class="lang-tag en">EN</span></label>
+        <input asp-for="ContentTitle" class="admin-input" placeholder="Our Vision" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ContentTitleAr" class="admin-form-label">Content Heading <span class="lang-tag ar">AR</span></label>
+        <input asp-for="ContentTitleAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Description" class="admin-form-label">Description <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="Description" class="admin-textarea" data-clean-rte="true"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DescriptionAr" class="admin-form-label">Description <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="DescriptionAr" class="admin-textarea dir-rtl" data-clean-rte="true" data-rte-dir="rtl"></textarea>
+    </div>
+
+    <div class="col-md-6">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Tab Image",
+            FileInputName = "ImageFile",
+            FileInputId = "imageFile",
+            PreviewContainerId = "imagePreviewContainer",
+            PreviewImgId = "imagePreview",
+            RemoveButtonId = "removeImageButton",
+            RemoveInputName = "removeImage",
+            RemoveInputId = "removeImage",
+            ExistingPath = Model.ImagePath,
+            IsSingleImageStandard = true
+        }' />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ImageAltText" class="admin-form-label">Image Alt Text</label>
+        <input asp-for="ImageAltText" class="admin-input mb-3" />
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Active</label>
+        </div>
+    </div>
+</div>

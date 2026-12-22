@@ -1,0 +1,171 @@
+@model ProjectFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Title" class="admin-form-label">Project Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="Title" class="admin-input" placeholder="News Office Building" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TitleAr" class="admin-form-label">Project Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TitleAr" class="admin-input dir-rtl" placeholder="مبنى مكاتب الأخبار" />
+        <span asp-validation-for="TitleAr" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="PageUrl" class="admin-form-label">URL Slug</label>
+        <input asp-for="PageUrl" class="admin-input" placeholder="news-office-building" />
+        <span asp-validation-for="PageUrl" class="text-danger small d-block"></span>
+        <div class="small text-secondary mt-1">
+            Canonical EN: <code>/projects/<span data-slug-preview>@(string.IsNullOrWhiteSpace(Model.PageUrl) ? "news-office-building" : Model.PageUrl)</span></code><br />
+            Canonical AR: <code>/ar/projects/<span data-slug-preview>@(string.IsNullOrWhiteSpace(Model.PageUrl) ? "news-office-building" : Model.PageUrl)</span></code>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="ButtonText" class="admin-form-label">Card Button Text <span class="lang-tag en">EN</span></label>
+        <input asp-for="ButtonText" class="admin-input" placeholder="Discover More" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="ButtonTextAr" class="admin-form-label">Card Button Text <span class="lang-tag ar">AR</span></label>
+        <input asp-for="ButtonTextAr" class="admin-input dir-rtl" placeholder="اكتشف المزيد" />
+    </div>
+
+    <div class="col-12 mt-4">
+        <h3 class="h6 fw-bold mb-1">Category &amp; Project Info Box</h3>
+        <div class="small text-secondary mb-2">Enter the category and project metadata shown on listing cards, Homepage slider, and the Project Info sidebar.</div>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="SectorLabel" class="admin-form-label">Category <span class="lang-tag en">EN</span></label>
+        <input asp-for="SectorLabel" class="admin-input" placeholder="Architecture / Building" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="SectorLabelAr" class="admin-form-label">Category <span class="lang-tag ar">AR</span></label>
+        <input asp-for="SectorLabelAr" class="admin-input dir-rtl" placeholder="العمارة / المباني" />
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Location" class="admin-form-label">Location <span class="lang-tag en">EN</span></label>
+        <input asp-for="Location" class="admin-input" placeholder="Kuwait City" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="LocationAr" class="admin-form-label">Location <span class="lang-tag ar">AR</span></label>
+        <input asp-for="LocationAr" class="admin-input dir-rtl" placeholder="مدينة الكويت" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ProjectDate" class="admin-form-label">Project Date</label>
+        <input asp-for="ProjectDate" type="date" class="admin-input" value="@(Model.ProjectDate?.ToString("yyyy-MM-dd"))" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Status" class="admin-form-label">Status Label <span class="lang-tag en">EN</span></label>
+        <input asp-for="Status" class="admin-input" placeholder="Completed" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="StatusAr" class="admin-form-label">Status Label <span class="lang-tag ar">AR</span></label>
+        <input asp-for="StatusAr" class="admin-input dir-rtl" placeholder="منجز" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Overview" class="admin-form-label">Project Overview <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="Overview" class="admin-textarea" data-clean-rte="true"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="OverviewAr" class="admin-form-label">Project Overview <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="OverviewAr" class="admin-textarea dir-rtl" data-clean-rte="true" data-rte-dir="rtl"></textarea>
+    </div>
+
+    <div class="col-12 mt-4">
+        <h3 class="h6 fw-bold mb-1">Project Images</h3>
+        <div class="small text-secondary mb-2">Upload the hero banner for the details page, card thumbnail for listings, and main wide image behind the Project Info box.</div>
+    </div>
+
+    <div class="col-md-4">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Details Page Banner Image",
+            FileInputName = "BannerImageFile",
+            FileInputId = "bannerImageFile",
+            PreviewContainerId = "bannerImagePreviewContainer",
+            PreviewImgId = "bannerImagePreview",
+            RemoveButtonId = "removeBannerImageButton",
+            RemoveInputName = "RemoveBannerImage",
+            RemoveInputId = "removeBannerImage",
+            ExistingPath = Model.BannerImagePath,
+            HelpText = "Hero banner background on this project\x27s details page (falls back to the main Projects banner in Pages if empty)."
+        }' />
+        <label asp-for="BannerImageAltText" class="admin-form-label">Details Banner Alt Text</label>
+        <input asp-for="BannerImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-4">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Card Thumbnail Image",
+            FileInputName = "CardImageFile",
+            FileInputId = "cardImageFile",
+            PreviewContainerId = "cardImagePreviewContainer",
+            PreviewImgId = "cardImagePreview",
+            RemoveButtonId = "removeCardImageButton",
+            RemoveInputName = "RemoveCardImage",
+            RemoveInputId = "removeCardImage",
+            ExistingPath = Model.CardImagePath,
+            HelpText = "Shown on listing cards, lightbox popup, and Homepage carousel."
+        }' />
+        <label asp-for="CardImageAltText" class="admin-form-label">Card Image Alt Text</label>
+        <input asp-for="CardImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-4">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Details Main Featured Image",
+            FileInputName = "DetailImageFile",
+            FileInputId = "detailImageFile",
+            PreviewContainerId = "detailImagePreviewContainer",
+            PreviewImgId = "detailImagePreview",
+            RemoveButtonId = "removeDetailImageButton",
+            RemoveInputName = "RemoveDetailImage",
+            RemoveInputId = "removeDetailImage",
+            ExistingPath = Model.DetailImagePath,
+            HelpText = "Large wide image displayed above Project Overview alongside Project Info."
+        }' />
+        <label asp-for="DetailImageAltText" class="admin-form-label">Details Featured Image Alt Text</label>
+        <input asp-for="DetailImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-6 pt-2">
+        <div class="form-check form-switch">
+            <input asp-for="ShowOnHome" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="ShowOnHome" class="form-check-label">Show in Homepage Projects Slider</label>
+        </div>
+    </div>
+    <div class="col-md-6 pt-2">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Active (Visible on Public Website)</label>
+        </div>
+    </div>
+
+    <div class="col-12 mt-4">
+        <h3 class="h6 fw-bold mb-1">Detail Page SEO Metadata</h3>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="MetaTitle" class="admin-form-label">SEO Meta Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="MetaTitle" class="admin-input" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MetaTitleAr" class="admin-form-label">SEO Meta Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="MetaTitleAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="MetaDescription" class="admin-form-label">SEO Meta Description <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="MetaDescription" rows="3" class="admin-textarea"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MetaDescriptionAr" class="admin-form-label">SEO Meta Description <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="MetaDescriptionAr" rows="3" class="admin-textarea dir-rtl"></textarea>
+    </div>
+</div>

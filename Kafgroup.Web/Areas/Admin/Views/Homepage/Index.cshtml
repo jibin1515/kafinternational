@@ -1,0 +1,707 @@
+@model HomeAdminDashboardDto
+@{
+    ViewData["Title"] = "Homepage Sections Management";
+    bool IsSectionActive(string key) => Model.SectionActiveStates.TryGetValue(key, out var active) && active;
+}
+
+<div class="admin-quick-nav">
+    <a href="#section-banners" class="admin-quick-chip">1. Hero Banners</a>
+    <a href="#section-intro" class="admin-quick-chip">2. Intro Card</a>
+    <a href="#section-intro-features" class="admin-quick-chip">3. Intro Features</a>
+    <a href="#section-about" class="admin-quick-chip">4. About</a>
+    <a href="#section-services" class="admin-quick-chip">5. Services</a>
+    <a href="#section-projects" class="admin-quick-chip">6. Projects</a>
+    <a href="#section-counters" class="admin-quick-chip">7. Counters</a>
+    <a href="#section-cta" class="admin-quick-chip">8. Call To Action</a>
+    <a href="#section-news" class="admin-quick-chip">9. News</a>
+    <a href="#section-clients" class="admin-quick-chip">10. Clients</a>
+    <a href="#section-certifications" class="admin-quick-chip">11. Certifications</a>
+</div>
+
+<!-- 1. HERO BANNER -->
+<section id="section-banners" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.Banner,
+        Order = 1,
+        Title = "Hero Banner Slides",
+        Subtitle = "Manage slider slides (Image or Video). Drag rows to swap display order.",
+        IsActive = IsSectionActive(HomepageSections.Banner),
+        ActionUrl = Url.Action("CreateBanner", "Homepage", new { area = "Admin" }),
+        ActionLabel = "+ Add Banner Slide"
+    }' />
+
+    @if (Model.Banners.Count == 0)
+    {
+        <div class="admin-empty-state">No banner slides created yet. Click <strong>+ Add Banner Slide</strong> to create one.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px; text-align: center;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Media</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="bannersTableBody">
+                    @foreach (var item in Model.Banners)
+                    {
+                        <tr data-id="@item.Id">
+                            <td class="drag-handle-cell" title="Drag to reorder">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@item.DisplayOrder</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.MediaPath))
+                                {
+                                    if (string.Equals(item.MediaType, "Video", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge bg-info text-dark">MP4 Video</span>
+                                    }
+                                    else
+                                    {
+                                        <img src="@item.MediaPath" alt="@item.MediaAltText" class="table-thumb" />
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-secondary small">No media</span>
+                                }
+                            </td>
+                         
+                            <td>@item.MediaType</td>
+                            <td>
+                                <span class="status-pill @(item.IsActive ? "active" : "inactive")">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <partial name="_TableRowActions" model='new TableRowActionsModel { Id = item.Id, EditAction = "EditBanner", DeleteAction = "DeleteBanner" }' />
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<!-- 2. INTRO HIGHLIGHT CARD -->
+<section id="section-intro" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.Intro,
+        Order = 2,
+        Title = "Intro Highlight Card",
+        Subtitle = "Left highlight award/trust card shown right below the hero banner.",
+        IsActive = IsSectionActive(HomepageSections.Intro)
+    }' />
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="SaveIntro" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(IsSectionActive(HomepageSections.Intro) ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.Intro?.Title" placeholder="Your Trusted Partner in Excellence" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.Intro?.TitleAr" placeholder="شريكك الموثوق في التميز" />
+            </div>
+            <div class="col-md-4">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Award Icon",
+                    FileInputName = "IconFile",
+                    FileInputId = "introIconFile",
+                    PreviewContainerId = "introIconPreviewContainer",
+                    PreviewImgId = "introIconPreview",
+                    RemoveButtonId = "removeIntroIconButton",
+                    RemoveInputName = "RemoveIconImage",
+                    RemoveInputId = "removeIntroIconImage",
+                    ExistingPath = Model.Intro?.IconPath
+                }' />
+                <label class="admin-form-label">Icon Alt Text</label>
+                <input type="text" name="IconAltText" class="admin-input" value="@Model.Intro?.IconAltText" />
+            </div>
+            <div class="col-md-4">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "KAF White Logo",
+                    FileInputName = "LogoFile",
+                    FileInputId = "introLogoFile",
+                    PreviewContainerId = "introLogoPreviewContainer",
+                    PreviewImgId = "introLogoPreview",
+                    RemoveButtonId = "removeIntroLogoButton",
+                    RemoveInputName = "RemoveLogoImage",
+                    RemoveInputId = "removeIntroLogoImage",
+                    ExistingPath = Model.Intro?.LogoPath
+                }' />
+                <label class="admin-form-label">Logo Alt Text</label>
+                <input type="text" name="LogoAltText" class="admin-input" value="@Model.Intro?.LogoAltText" />
+            </div>
+            <div class="col-md-4">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Card Background Image (Optional)",
+                    FileInputName = "BackgroundImageFile",
+                    FileInputId = "introBgFile",
+                    PreviewContainerId = "introBgPreviewContainer",
+                    PreviewImgId = "introBgPreview",
+                    RemoveButtonId = "removeIntroBgButton",
+                    RemoveInputName = "RemoveBackgroundImage",
+                    RemoveInputId = "removeIntroBgImage",
+                    ExistingPath = Model.Intro?.BackgroundImagePath
+                }' />
+            </div>
+        </div>
+        <div class="mt-3 text-end">
+            <button type="submit" class="btn-admin-primary">Save Intro Highlight Card</button>
+        </div>
+    </form>
+</section>
+
+<!-- 3. INTRO FEATURE CARDS -->
+<section id="section-intro-features" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.IntroFeatures,
+        Order = 3,
+        Title = "Intro Feature Cards",
+        Subtitle = "One record per feature card next to the Intro Highlight Card. Drag rows to swap order.",
+        IsActive = IsSectionActive(HomepageSections.IntroFeatures),
+        ActionUrl = Url.Action("CreateIntroFeature", "Homepage", new { area = "Admin" }),
+        ActionLabel = "+ Add Feature Card"
+    }' />
+
+    @if (Model.IntroFeatures.Count == 0)
+    {
+        <div class="admin-empty-state">No intro feature cards created yet. Click <strong>+ Add Feature Card</strong> to create one.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px; text-align: center;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Icon</th>
+                        <th>Title (EN)</th>
+                        <th>Title (AR)</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="introFeaturesTableBody">
+                    @foreach (var item in Model.IntroFeatures)
+                    {
+                        <tr data-id="@item.Id">
+                            <td class="drag-handle-cell" title="Drag to reorder">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@item.DisplayOrder</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.IconPath))
+                                {
+                                    <img src="@item.IconPath" alt="@item.IconAltText" class="table-thumb" />
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.Title</div>
+                             
+                            </td>
+                            <td>
+                                   <div class="small text-secondary dir-rtl">@item.TitleAr</div>
+                            </td>
+                            <td>
+                                <span class="status-pill @(item.IsActive ? "active" : "inactive")">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <partial name="_TableRowActions" model='new TableRowActionsModel { Id = item.Id, EditAction = "EditIntroFeature", DeleteAction = "DeleteIntroFeature" }' />
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<!-- 4. ABOUT SECTION -->
+<section id="section-about" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.About,
+        Order = 4,
+        Title = "About Us Section",
+        Subtitle = "Homepage About section content, bilingual copy, images, and button.",
+        IsActive = IsSectionActive(HomepageSections.About)
+    }' />
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="SaveAbout" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(IsSectionActive(HomepageSections.About) ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag en">EN</span></label>
+                <input type="text" name="SectionLabel" class="admin-input" value="@Model.About?.SectionLabel" placeholder="ABOUT US" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="SectionLabelAr" class="admin-input dir-rtl" value="@Model.About?.SectionLabelAr" placeholder="من نحن" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Heading Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.About?.Title" placeholder="KAF International" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Heading Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.About?.TitleAr" placeholder="كاف العالمية" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Description <span class="lang-tag en">EN</span></label>
+                <textarea name="Description" rows="4" class="admin-textarea">@Model.About?.Description</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Description <span class="lang-tag ar">AR</span></label>
+                <textarea name="DescriptionAr" rows="4" class="admin-textarea dir-rtl">@Model.About?.DescriptionAr</textarea>
+            </div>
+            <div class="col-md-4">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "About Image 1 (Main)",
+                    FileInputName = "Image1File",
+                    FileInputId = "aboutImg1File",
+                    PreviewContainerId = "aboutImg1PreviewContainer",
+                    PreviewImgId = "aboutImg1Preview",
+                    RemoveButtonId = "removeAboutImg1Button",
+                    RemoveInputName = "RemoveImage1",
+                    RemoveInputId = "removeAboutImg1",
+                    ExistingPath = Model.About?.Image1Path
+                }' />
+                <label class="admin-form-label">Image 1 Alt Text</label>
+                <input type="text" name="Image1AltText" class="admin-input" value="@Model.About?.Image1AltText" />
+            </div>
+            <div class="col-md-4">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "About Image 2 (Overlay)",
+                    FileInputName = "Image2File",
+                    FileInputId = "aboutImg2File",
+                    PreviewContainerId = "aboutImg2PreviewContainer",
+                    PreviewImgId = "aboutImg2Preview",
+                    RemoveButtonId = "removeAboutImg2Button",
+                    RemoveInputName = "RemoveImage2",
+                    RemoveInputId = "removeAboutImg2",
+                    ExistingPath = Model.About?.Image2Path
+                }' />
+                <label class="admin-form-label">Image 2 Alt Text</label>
+                <input type="text" name="Image2AltText" class="admin-input" value="@Model.About?.Image2AltText" />
+            </div>
+            <div class="col-md-4">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "Floating Badge Logo",
+                    FileInputName = "LogoFile",
+                    FileInputId = "aboutLogoFile",
+                    PreviewContainerId = "aboutLogoPreviewContainer",
+                    PreviewImgId = "aboutLogoPreview",
+                    RemoveButtonId = "removeAboutLogoButton",
+                    RemoveInputName = "RemoveLogoImage",
+                    RemoveInputId = "removeAboutLogo",
+                    ExistingPath = Model.About?.LogoPath
+                }' />
+                <label class="admin-form-label">Logo Alt Text</label>
+                <input type="text" name="LogoAltText" class="admin-input" value="@Model.About?.LogoAltText" />
+            </div>
+            <div class="col-md-4">
+                <label class="admin-form-label">Button Text <span class="lang-tag en">EN</span></label>
+                <input type="text" name="ButtonText" class="admin-input" value="@Model.About?.ButtonText" placeholder="Discover More" />
+            </div>
+            <div class="col-md-4">
+                <label class="admin-form-label">Button Text <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="ButtonTextAr" class="admin-input dir-rtl" value="@Model.About?.ButtonTextAr" placeholder="اكتشف المزيد" />
+            </div>
+            <div class="col-md-4">
+                <label class="admin-form-label">Button Link</label>
+                <input type="text" name="ButtonLink" class="admin-input" value="@Model.About?.ButtonLink" placeholder="/about" />
+            </div>
+        </div>
+        <div class="mt-3 text-end">
+            <button type="submit" class="btn-admin-primary">Save About Section</button>
+        </div>
+    </form>
+</section>
+
+<!-- 5. SERVICES SECTION HEADER (ORIGIN MODULE) -->
+<section id="section-services" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.Services,
+        Order = 5,
+        Title = "Services Section",
+        Subtitle = "Homepage header only. Service cards are sourced directly from the Services origin module.",
+        IsActive = IsSectionActive(HomepageSections.Services)
+    }' />
+
+    <div class="origin-module-banner">
+        <span>Origin Module: <strong>Services</strong> &mdash; Currently <strong>@Model.ActiveServicesCount</strong> active card(s) flagged for Homepage display (zero duplication).</span>
+        <a asp-area="Admin" asp-controller="Services" asp-action="Index" class="btn-admin-secondary">Manage Services</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="SaveServiceSection" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(IsSectionActive(HomepageSections.Services) ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag en">EN</span></label>
+                <input type="text" name="SectionLabel" class="admin-input" value="@Model.ServiceSection?.SectionLabel" placeholder="WHAT WE DO" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="SectionLabelAr" class="admin-input dir-rtl" value="@Model.ServiceSection?.SectionLabelAr" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.ServiceSection?.Title" placeholder="Your Global Service Partner" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.ServiceSection?.TitleAr" />
+            </div>
+        </div>
+        <div class="mt-3 text-end">
+            <button type="submit" class="btn-admin-primary">Save Services Header</button>
+        </div>
+    </form>
+</section>
+
+<!-- 6. PROJECTS SECTION HEADER (ORIGIN MODULE) -->
+<section id="section-projects" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.Projects,
+        Order = 6,
+        Title = "Projects Section",
+        Subtitle = "Homepage header only. Project cards are sourced directly from the Projects origin module.",
+        IsActive = IsSectionActive(HomepageSections.Projects)
+    }' />
+
+    <div class="origin-module-banner">
+        <span>Origin Module: <strong>Projects</strong> &mdash; Currently <strong>@Model.ActiveProjectsCount</strong> active project(s) flagged for Homepage display (zero duplication).</span>
+        <a asp-area="Admin" asp-controller="Projects" asp-action="Index" class="btn-admin-secondary">Manage Projects</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="SaveProjectSection" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(IsSectionActive(HomepageSections.Projects) ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag en">EN</span></label>
+                <input type="text" name="SectionLabel" class="admin-input" value="@Model.ProjectSection?.SectionLabel" placeholder="Recent Projects" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="SectionLabelAr" class="admin-input dir-rtl" value="@Model.ProjectSection?.SectionLabelAr" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.ProjectSection?.Title" placeholder="Our Work in Focus" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.ProjectSection?.TitleAr" />
+            </div>
+        </div>
+        <div class="mt-3 text-end">
+            <button type="submit" class="btn-admin-primary">Save Projects Header</button>
+        </div>
+    </form>
+</section>
+
+<!-- 7. COUNTERS -->
+<section id="section-counters" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.Counters,
+        Order = 7,
+        Title = "Counters Section",
+        Subtitle = "One record per counter item. Drag rows to swap display order.",
+        IsActive = IsSectionActive(HomepageSections.Counters),
+        ActionUrl = Url.Action("CreateCounter", "Homepage", new { area = "Admin" }),
+        ActionLabel = "+ Add Counter"
+    }' />
+
+    @if (Model.Counters.Count == 0)
+    {
+        <div class="admin-empty-state">No counters created yet. Click <strong>+ Add Counter</strong> to create one.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px; text-align: center;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Number</th>
+                        <th>Label (EN)</th>
+                        <th>Label (AR)</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="countersTableBody">
+                    @foreach (var item in Model.Counters)
+                    {
+                        <tr data-id="@item.Id">
+                            <td class="drag-handle-cell" title="Drag to reorder">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@item.DisplayOrder</span></td>
+                            <td class="fw-bold">@item.Value@item.Suffix</td>
+                            <td>
+                                <div class="fw-semibold">@item.Label</div>
+                            </td>
+                            <td>
+                                <div class="small text-secondary dir-rtl">@item.LabelAr</div>
+                            </td>
+                            <td>
+                                <span class="status-pill @(item.IsActive ? "active" : "inactive")">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <partial name="_TableRowActions" model='new TableRowActionsModel { Id = item.Id, EditAction = "EditCounter", DeleteAction = "DeleteCounter" }' />
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<!-- 8. CALL TO ACTION -->
+<section id="section-cta" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.CallToAction,
+        Order = 8,
+        Title = "Call To Action Section",
+        Subtitle = "Full-width CTA banner with background image, subtitle, split heading, and button.",
+        IsActive = IsSectionActive(HomepageSections.CallToAction)
+    }' />
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="SaveCallToAction" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(IsSectionActive(HomepageSections.CallToAction) ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Subtitle <span class="lang-tag en">EN</span></label>
+                <input type="text" name="SubTitle" class="admin-input" value="@Model.CallToAction?.SubTitle" placeholder="BUILDING TRUST THROUGH EXCELLENCE" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Subtitle <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="SubTitleAr" class="admin-input dir-rtl" value="@Model.CallToAction?.SubTitleAr" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Title Line 1 <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.CallToAction?.Title" placeholder="Building Better" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Title Line 1 <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.CallToAction?.TitleAr" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Title Line 2 (White Highlight) <span class="lang-tag en">EN</span></label>
+                <input type="text" name="TitleHighlight" class="admin-input" value="@Model.CallToAction?.TitleHighlight" placeholder="Tomorrow" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Title Line 2 <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleHighlightAr" class="admin-input dir-rtl" value="@Model.CallToAction?.TitleHighlightAr" />
+            </div>
+            <div class="col-md-4">
+                <label class="admin-form-label">Button Text <span class="lang-tag en">EN</span></label>
+                <input type="text" name="ButtonText" class="admin-input" value="@Model.CallToAction?.ButtonText" placeholder="EXPLORE OUR PROJECTS" />
+            </div>
+            <div class="col-md-4">
+                <label class="admin-form-label">Button Text <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="ButtonTextAr" class="admin-input dir-rtl" value="@Model.CallToAction?.ButtonTextAr" />
+            </div>
+            <div class="col-md-4">
+                <label class="admin-form-label">Button Link</label>
+                <input type="text" name="ButtonLink" class="admin-input" value="@Model.CallToAction?.ButtonLink" placeholder="/projects" />
+            </div>
+            <div class="col-md-6">
+                <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                    Label = "CTA Background Image",
+                    FileInputName = "ImageFile",
+                    FileInputId = "ctaImageFile",
+                    PreviewContainerId = "ctaImagePreviewContainer",
+                    PreviewImgId = "ctaImagePreview",
+                    RemoveButtonId = "removeCtaImageButton",
+                    RemoveInputName = "removeImage",
+                    RemoveInputId = "removeCtaImage",
+                    ExistingPath = Model.CallToAction?.BackgroundImagePath
+                }' />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Background Image Alt Text</label>
+                <input type="text" name="BackgroundImageAltText" class="admin-input" value="@Model.CallToAction?.BackgroundImageAltText" />
+            </div>
+        </div>
+        <div class="mt-3 text-end">
+            <button type="submit" class="btn-admin-primary">Save Call To Action</button>
+        </div>
+    </form>
+</section>
+
+<!-- 9. NEWS SECTION HEADER (ORIGIN MODULE) -->
+<section id="section-news" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.News,
+        Order = 9,
+        Title = "News & Articles Section",
+        Subtitle = "Homepage header only. Articles are sourced directly from the News origin module.",
+        IsActive = IsSectionActive(HomepageSections.News)
+    }' />
+
+    <div class="origin-module-banner">
+        <span>Origin Module: <strong>News</strong> — Currently <strong>@Model.ActiveNewsCount</strong> active article(s) flagged for Homepage display (zero duplication).</span>
+        <a asp-area="Admin" asp-controller="News" asp-action="Index" class="btn-admin-secondary">Manage News</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="SaveNewsSection" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="IsActive" value="@(IsSectionActive(HomepageSections.News) ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag en">EN</span></label>
+                <input type="text" name="SectionLabel" class="admin-input" value="@Model.NewsSection?.SectionLabel" placeholder="Journal" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Label <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="SectionLabelAr" class="admin-input dir-rtl" value="@Model.NewsSection?.SectionLabelAr" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Title <span class="lang-tag en">EN</span></label>
+                <input type="text" name="Title" class="admin-input" value="@Model.NewsSection?.Title" placeholder="News and Article" />
+            </div>
+            <div class="col-md-6">
+                <label class="admin-form-label">Section Title <span class="lang-tag ar">AR</span></label>
+                <input type="text" name="TitleAr" class="admin-input dir-rtl" value="@Model.NewsSection?.TitleAr" />
+            </div>
+        </div>
+        <div class="mt-3 text-end">
+            <button type="submit" class="btn-admin-primary">Save News Header</button>
+        </div>
+    </form>
+</section>
+
+<!-- 10. CLIENTS SECTION (ORIGIN MODULE) -->
+<section id="section-clients" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.Clients,
+        Order = 10,
+        Title = "Clients Section",
+        Subtitle = "Active/Inactive control for the Homepage client logo carousel. Logos are sourced directly from the Clients & Partners origin module.",
+        IsActive = IsSectionActive(HomepageSections.Clients)
+    }' />
+
+    <div class="origin-module-banner mb-0">
+        <span>Origin Module: <strong>Clients &amp; Partners</strong> &mdash; Currently <strong>@Model.ActiveClientsCount</strong> active client/partner logo(s) flagged for Homepage display (zero duplication).</span>
+        <a asp-area="Admin" asp-controller="Clients" asp-action="Index" class="btn-admin-secondary">Manage Clients &amp; Partners</a>
+    </div>
+</section>
+
+<!-- 11. CERTIFICATIONS -->
+<section id="section-certifications" class="admin-card">
+    <partial name="_SectionHeaderToggle" model='new SectionToggleHeaderModel {
+        SectionKey = HomepageSections.Certifications,
+        Order = 11,
+        Title = "Certifications Section",
+        Subtitle = "One record per certificate. Drag rows to swap display order.",
+        IsActive = IsSectionActive(HomepageSections.Certifications),
+        ActionUrl = Url.Action("CreateCertification", "Homepage", new { area = "Admin" }),
+        ActionLabel = "+ Add Certificate"
+    }' />
+
+    @if (Model.Certifications.Count == 0)
+    {
+        <div class="admin-empty-state">No certificates created yet. Click <strong>+ Add Certificate</strong> to create one.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 48px; text-align: center;"></th>
+                        <th style="width: 72px;">Order</th>
+                        <th>Certificate</th>
+                        <th>Title (EN)</th>
+                        <th>Title (AR)</th>
+                        <th>Status</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody id="certificationsTableBody">
+                    @foreach (var item in Model.Certifications)
+                    {
+                        <tr data-id="@item.Id">
+                            <td class="drag-handle-cell" title="Drag to reorder">
+                                <span class="drag-handle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="9" cy="6" r="1.75"></circle><circle cx="15" cy="6" r="1.75"></circle>
+                                        <circle cx="9" cy="12" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle>
+                                        <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
+                                    </svg>
+                                </span>
+                            </td>
+                            <td><span class="order-badge">@item.DisplayOrder</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                                {
+                                    <img src="@item.ImagePath" alt="@item.AltText" class="table-thumb" />
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.Title</div>
+                            </td>
+                            <td>
+                                <div class="small text-secondary dir-rtl">@item.TitleAr</div>
+                            </td>
+                            <td>
+                                <span class="status-pill @(item.IsActive ? "active" : "inactive")">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <partial name="_TableRowActions" model='new TableRowActionsModel { Id = item.Id, EditAction = "EditCertification", DeleteAction = "DeleteCertification" }' />
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            bindSectionToggles("@Url.Action("ToggleSection", "Homepage", new { area = "Admin" })");
+            initSwapSortableTable("#bannersTableBody", "/Admin/Homepage/UpdateBannerOrders");
+            initSwapSortableTable("#introFeaturesTableBody", "/Admin/Homepage/UpdateIntroFeatureOrders");
+            initSwapSortableTable("#countersTableBody", "/Admin/Homepage/UpdateCounterOrders");
+            initSwapSortableTable("#certificationsTableBody", "/Admin/Homepage/UpdateCertificationOrders");
+        });
+    </script>
+}

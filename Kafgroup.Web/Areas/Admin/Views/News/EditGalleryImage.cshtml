@@ -1,0 +1,26 @@
+@model NewsGalleryImageFormModel
+@{
+    ViewData["Title"] = $"Edit Gallery Image - {Model.ArticleTitle}";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Edit Gallery Image #@Model.DisplayOrder &mdash; @Model.ArticleTitle</h2>
+            <p class="admin-card-subtitle">Replace the photo, update alt text, or toggle visibility.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="News" asp-action="Gallery" asp-route-id="@Model.NewsArticleId" class="btn-admin-secondary">Back to Gallery</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="News" asp-action="EditGalleryImage" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="NewsArticleId" />
+        <input type="hidden" asp-for="DisplayOrder" />
+        <partial name="_GalleryImageFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="News" asp-action="Gallery" asp-route-id="@Model.NewsArticleId" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Save Changes</button>
+        </div>
+    </form>
+</div>

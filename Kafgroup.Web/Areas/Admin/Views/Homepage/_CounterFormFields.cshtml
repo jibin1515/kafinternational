@@ -1,0 +1,33 @@
+@model HomeCounterFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="Value" class="admin-form-label">Numeric Value</label>
+        <input asp-for="Value" class="admin-input" placeholder="26" />
+        <span asp-validation-for="Value" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Suffix" class="admin-form-label">Suffix <span class="lang-tag en">EN</span></label>
+        <input asp-for="Suffix" class="admin-input" placeholder="k+ or % or +" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="SuffixAr" class="admin-form-label">Suffix <span class="lang-tag ar">AR</span></label>
+        <input asp-for="SuffixAr" class="admin-input dir-rtl" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Label" class="admin-form-label">Label <span class="lang-tag en">EN</span></label>
+        <input asp-for="Label" class="admin-input" placeholder="Projects Completed" />
+        <span asp-validation-for="Label" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="LabelAr" class="admin-form-label">Label <span class="lang-tag ar">AR</span></label>
+        <input asp-for="LabelAr" class="admin-input dir-rtl" />
+    </div>
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Active</label>
+        </div>
+    </div>
+</div>

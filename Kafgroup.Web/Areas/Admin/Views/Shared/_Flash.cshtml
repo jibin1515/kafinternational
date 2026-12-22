@@ -1,0 +1,12 @@
+@if (TempData["SeoMsg"] is string message)
+{
+    <div class="an-banner seo-ok" role="status">@message</div>
+}
+@if (TempData["SeoErr"] is string error)
+{
+    <div class="an-banner error" role="alert">@error</div>
+}
+@if (ViewBag.TablesMissing == true)
+{
+    <div class="an-banner warn" role="alert">Database update needed for SEO tables.</div>
+}

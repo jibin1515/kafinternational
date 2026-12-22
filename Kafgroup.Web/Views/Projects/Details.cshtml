@@ -1,0 +1,126 @@
+@using System.Globalization
+@model Kafgroup.Application.DTOs.ProjectPublicDetailsDto
+@{
+    var assetBase = Model.IsArabic ? "/ar/assets" : "/en/assets";
+    var langPrefix = Model.IsArabic ? "/ar" : string.Empty;
+    var homeHref = Model.IsArabic ? "/ar" : "/";
+    var projectsHref = $"{langPrefix}/projects";
+    string L(string? en, string? ar) => Model.IsArabic && !string.IsNullOrWhiteSpace(ar) ? ar : (en ?? string.Empty);
+
+    var project = Model.Project;
+    var projectTitle = L(project.Title, project.TitleAr);
+    var projectOverview = L(project.Overview, project.OverviewAr);
+
+    var bannerBg = !string.IsNullOrWhiteSpace(project.BannerImagePath)
+        ? project.BannerImagePath
+        : (string.IsNullOrWhiteSpace(Model.ProjectsPageBanner?.BannerImagePath) ? null : Model.ProjectsPageBanner.BannerImagePath);
+
+    var parentBreadcrumbLabel = L(Model.ProjectsPageBanner?.BreadcrumbLabel, Model.ProjectsPageBanner?.BreadcrumbLabelAr);
+    if (string.IsNullOrWhiteSpace(parentBreadcrumbLabel))
+    {
+        parentBreadcrumbLabel = L(Model.ProjectsPageBanner?.BannerTitle, Model.ProjectsPageBanner?.BannerTitleAr);
+    }
+    if (string.IsNullOrWhiteSpace(parentBreadcrumbLabel))
+    {
+        parentBreadcrumbLabel = Model.IsArabic ? "المشاريع" : "Projects";
+    }
+
+    var infoCategory = L(project.SectorLabel, project.SectorLabelAr);
+    var infoLocation = L(project.Location, project.LocationAr);
+    var dateCulture = Model.IsArabic ? CultureInfo.GetCultureInfo("ar-KW") : CultureInfo.GetCultureInfo("en-US");
+    var infoDate = project.ProjectDate?.ToString("dd MMMM, yyyy", dateCulture);
+    var infoStatus = L(project.Status, project.StatusAr);
+
+    var hasInfoBox = !string.IsNullOrWhiteSpace(infoCategory)
+        || !string.IsNullOrWhiteSpace(infoLocation)
+        || !string.IsNullOrWhiteSpace(infoDate)
+        || !string.IsNullOrWhiteSpace(infoStatus);
+}
+
+<div class="breadcumb-wrapper" data-bg-src="@bannerBg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcumb-content">
+                    <h1 class="breadcumb-title">@projectTitle</h1>
+                    <ul class="breadcumb-menu">
+                        <li><a href="@homeHref"><i class="ri-home-4-fill"></i> @(Model.IsArabic ? "الرئيسية" : "HOME")</a></li>
+                        <li><a href="@projectsHref">@parentBreadcrumbLabel</a></li>
+                        <li class="active">@projectTitle</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--Project Details Area-->
+<div class="project-details-area space-top overflow-hidden">
+    <div class="section-animation-shape1-1 shape-mockup animation-infinite" data-top="0" data-bg-src="@assetBase/img/shape/global-line-shape1.png"></div>
+    <div class="container">
+        <div class="row gy-30 gx-30">
+            <div class="col-12">
+                <div class="single-page">
+                    @if (!string.IsNullOrWhiteSpace(project.DetailImagePath) || hasInfoBox)
+                    {
+                        <div class="project-page-thumb mb-50">
+                            @if (!string.IsNullOrWhiteSpace(project.DetailImagePath))
+                            {
+                                <img class="w-100" src="@project.DetailImagePath" alt="@(project.DetailImageAltText ?? projectTitle)">
+                            }
+                            @if (hasInfoBox)
+                            {
+                                <aside class="sidebar-area">
+                                    <div class="widget widget_project_info style2">
+                                        <h3 class="widget_title">@(Model.IsArabic ? "معلومات المشروع" : "Project Info")</h3>
+                                        <ul class="project-info-list border-0 p-0 m-0">
+                                            @if (!string.IsNullOrWhiteSpace(infoCategory))
+                                            {
+                                                <li><strong>@(Model.IsArabic ? "التصنيف" : "Category")<span>:</span></strong> <span>@infoCategory</span></li>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(infoLocation))
+                                            {
+                                                <li><strong>@(Model.IsArabic ? "الموقع" : "Location")<span>:</span></strong> <span>@infoLocation</span></li>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(infoDate))
+                                            {
+                                                <li><strong>@(Model.IsArabic ? "التاريخ" : "Date")<span>:</span></strong> <span>@infoDate</span></li>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(infoStatus))
+                                            {
+                                                <li><strong>@(Model.IsArabic ? "الحالة" : "Status")<span>:</span></strong> <span>@infoStatus</span></li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </aside>
+                            }
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(projectOverview))
+                    {
+                        <h2 class="sec-title mb-25">@(Model.IsArabic ? "نظرة عامة على المشروع" : "Project Overview")</h2>
+                        <div class="mb-50">@Html.Raw(RichHtmlHelper.Normalize(projectOverview))</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (Model.GalleryImages.Count > 0)
+        {
+            <div class="row gy-40 justify-content-center">
+                @foreach (var img in Model.GalleryImages)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="portfolio-card style2">
+                            <div class="portfolio-card-thumb">
+                                <img src="@img.ImagePath" alt="@(img.AltText ?? projectTitle)">
+                                <a class="icon-btn popup-image" href="@img.ImagePath"><i class="ri-eye-line"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

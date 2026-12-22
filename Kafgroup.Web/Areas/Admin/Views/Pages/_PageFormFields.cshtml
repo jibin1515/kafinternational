@@ -1,0 +1,153 @@
+@model PageSettingFormModel
+@using System.Text.Json
+@{
+    var seoDefaultsMap = StandardPages.Definitions.ToDictionary(
+        d => d.Slug,
+        d => new
+        {
+            metaTitle = d.DefaultSeoTitle,
+            metaTitleAr = d.DefaultSeoTitleAr,
+            metaDescription = d.DefaultSeoDescription,
+            metaDescriptionAr = d.DefaultSeoDescriptionAr
+        },
+        StringComparer.OrdinalIgnoreCase);
+    var seoDefaultsJson = JsonSerializer.Serialize(seoDefaultsMap);
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<input type="hidden" asp-for="IsPermanent" />
+<input type="hidden" asp-for="DisplayOrder" />
+
+<div class="row g-3" id="pageSettingsFormFields" data-seo-defaults="@seoDefaultsJson">
+    <div class="col-md-6">
+        <label asp-for="PageName" class="admin-form-label">Title <span class="lang-tag en">EN</span> <span class="text-danger">*</span></label>
+        <input asp-for="PageName" class="admin-input" placeholder="e.g., Home, About Us" />
+        <span asp-validation-for="PageName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="PageNameAr" class="admin-form-label">Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="PageNameAr" class="admin-input dir-rtl" placeholder="مثال: الرئيسية، من نحن" />
+    </div>
+
+    <div class="col-12">
+        <label asp-for="PageSlug" class="admin-form-label">Page URL / Slug</label>
+        <div class="input-group slug-input-group">
+            <span class="input-group-text slug-prefix-addon">/</span>
+            @if (Model.IsPermanent)
+            {
+                <input asp-for="PageSlug" class="admin-input slug-locked" readonly="readonly" />
+            }
+            else
+            {
+                <input asp-for="PageSlug" class="admin-input" placeholder="about" />
+            }
+        </div>
+        <span asp-validation-for="PageSlug" class="text-danger small"></span>
+        @if (Model.IsPermanent)
+        {
+            <div class="small text-secondary mt-1">The default Home page route is permanent and cannot be modified.</div>
+        }
+        else
+        {
+            <div class="small text-secondary mt-1">Public route: <code id="pagePublicRoutePreview">/@Model.PageSlug</code></div>
+        }
+    </div>
+
+    <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+            <label asp-for="MetaTitle" class="admin-form-label mb-0">Seo Title</label>
+            <button type="button" id="loadSeoDefaultsBtn" class="btn-seo-defaults">
+                <i class="ri-flashlight-fill"></i>
+                <span>Load SEO Defaults</span>
+            </button>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="MetaTitle" class="admin-form-label">SEO Meta Title <span class="lang-tag en">EN</span></label>
+                <input asp-for="MetaTitle" class="admin-input" placeholder="Page Title | KAF International" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="MetaTitleAr" class="admin-form-label">SEO Meta Title <span class="lang-tag ar">AR</span></label>
+                <input asp-for="MetaTitleAr" class="admin-input dir-rtl" placeholder="عنوان الصفحة | شركة كاف الدولية" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="MetaDescription" class="admin-form-label">Seo Description</label>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="MetaDescription" class="admin-form-label">SEO Meta Description <span class="lang-tag en">EN</span></label>
+                <textarea asp-for="MetaDescription" rows="3" class="admin-textarea" placeholder="Concise summary for search engines..."></textarea>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="MetaDescriptionAr" class="admin-form-label">SEO Meta Description <span class="lang-tag ar">AR</span></label>
+                <textarea asp-for="MetaDescriptionAr" rows="3" class="admin-textarea dir-rtl" placeholder="وصف مختصر لمحركات البحث..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.IsPermanent)
+    {
+        <div class="col-12">
+            <hr class="my-2 border-secondary-subtle" />
+            <h3 class="fs-6 fw-bold text-dark mt-2 mb-0">Top Header Banner &amp; Visibility</h3>
+            <p class="small text-secondary mb-0">Configure the inner page banner image, title, alt text, and public visibility.</p>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="BannerTitle" class="admin-form-label">Banner Title <span class="lang-tag en">EN</span></label>
+            <input asp-for="BannerTitle" class="admin-input" placeholder="About Us" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="BannerTitleAr" class="admin-form-label">Banner Title <span class="lang-tag ar">AR</span></label>
+            <input asp-for="BannerTitleAr" class="admin-input dir-rtl" placeholder="من نحن" />
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="BreadcrumbLabel" class="admin-form-label">Breadcrumb Label <span class="lang-tag en">EN</span></label>
+            <input asp-for="BreadcrumbLabel" class="admin-input" placeholder="ABOUT US" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="BreadcrumbLabelAr" class="admin-form-label">Breadcrumb Label <span class="lang-tag ar">AR</span></label>
+            <input asp-for="BreadcrumbLabelAr" class="admin-input dir-rtl" placeholder="من نحن" />
+        </div>
+
+        <div class="col-md-6">
+            <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                Label = "Top Banner Image",
+                FileInputName = "ImageFile",
+                FileInputId = "imageFile",
+                PreviewContainerId = "imagePreviewContainer",
+                PreviewImgId = "imagePreview",
+                RemoveButtonId = "removeImageButton",
+                RemoveInputName = "removeImage",
+                RemoveInputId = "removeImage",
+                ExistingPath = Model.BannerImagePath,
+                IsSingleImageStandard = true
+            }' />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="BannerAltText" class="admin-form-label">Banner Image Alt Text</label>
+            <input asp-for="BannerAltText" class="admin-input mb-3" />
+            <div class="form-check form-switch mb-2">
+                <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+                <label asp-for="IsActive" class="form-check-label fw-semibold">Active</label>
+            </div>
+        </div>
+    }
+    else
+    {
+        <input type="hidden" asp-for="IsActive" value="true" />
+    }
+
+    <div class="col-12">
+        <div class="p-3 rounded-3 section-summary-tile">
+            <div class="form-check form-switch mb-1">
+                <input asp-for="ShowOnFooter" class="form-check-input" type="checkbox" role="switch" />
+                <label asp-for="ShowOnFooter" class="form-check-label fw-semibold text-dark">Show on Footer</label>
+            </div>
+            <div class="small text-secondary">Display this page link in the Website Footer &ldquo;Useful Links&rdquo; section (ordered by Display Order when Active).</div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,23 @@
+@model AboutWhyChooseItemFormModel
+@{
+    ViewData["Title"] = "Add Why Choose Us Card";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Add Why Choose Us Card</h2>
+            <p class="admin-card-subtitle">One record per Why Choose Us feature card.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="About" asp-action="Index" asp-fragment="section-why-choose" class="btn-admin-secondary">Back to About</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="About" asp-action="CreateWhyChooseItem" method="post">
+        @Html.AntiForgeryToken()
+        <partial name="_WhyChooseItemFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="About" asp-action="Index" asp-fragment="section-why-choose" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Create Card</button>
+        </div>
+    </form>
+</div>

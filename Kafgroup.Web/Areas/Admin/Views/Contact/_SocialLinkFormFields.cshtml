@@ -1,0 +1,39 @@
+@model SocialMediaLinkFormModel
+@{
+    var initialIcon = SocialIconResolver.ResolveIconClass(Model.Name);
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<div class="row g-3 align-items-start">
+    <div class="col-md-5">
+        <label asp-for="Name" class="admin-form-label">Social Media Name</label>
+        <input asp-for="Name" class="admin-input" placeholder="Instagram, Facebook, LinkedIn, X, YouTube, TikTok..." autocomplete="off" />
+        <span asp-validation-for="Name" class="text-danger small d-block"></span>
+        <div class="small text-secondary mt-1">Logo icon updates automatically from the platform name.</div>
+    </div>
+
+    <div class="col-md-2">
+        <label class="admin-form-label">Generated Logo</label>
+        <div class="d-flex align-items-center gap-2 p-2 rounded-3"
+             style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); min-height: 44px;">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle"
+                  style="width: 34px; height: 34px; background: rgba(255,255,255,0.14); color: #fff;">
+                <i id="socialIconPreview" class="@initialIcon" style="font-size: 18px;"></i>
+            </span>
+            <code id="socialIconClassLabel" class="small">@initialIcon</code>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <label asp-for="Url" class="admin-form-label">Profile URL</label>
+        <input asp-for="Url" class="admin-input" placeholder="https://instagram.com/kafgroup" />
+        <span asp-validation-for="Url" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check form-switch mt-2">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Active (Visible in Footer &amp; Side Menu)</label>
+        </div>
+    </div>
+</div>

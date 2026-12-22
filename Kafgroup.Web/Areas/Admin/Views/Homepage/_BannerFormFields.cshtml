@@ -1,0 +1,80 @@
+@model HomeBannerFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="MediaType" class="admin-form-label">Media Type</label>
+        <select asp-for="MediaType" class="form-select admin-select">
+            <option value="Image">Image</option>
+            <option value="Video">Video (.mp4 / .webm)</option>
+        </select>
+    </div>
+    <div class="col-md-8">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Banner Media (Image or MP4 Video)",
+            FileInputName = "MediaFile",
+            FileInputId = "imageFile",
+            PreviewContainerId = "imagePreviewContainer",
+            PreviewImgId = "imagePreview",
+            RemoveButtonId = "removeImageButton",
+            RemoveInputName = "removeImage",
+            RemoveInputId = "removeImage",
+            ExistingPath = Model.MediaPath,
+            Accept = "image/*,video/mp4,video/webm,video/ogg",
+            AllowVideoPreview = true,
+            IsSingleImageStandard = true
+        }' />
+        <span asp-validation-for="MediaFile" class="text-danger small"></span>
+    </div>
+
+  @*   <div class="col-md-6">
+        <label asp-for="SubTitle" class="admin-form-label">Subtitle <span class="lang-tag en">EN</span></label>
+        <input asp-for="SubTitle" class="admin-input" placeholder="Engineering Excellence" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="SubTitleAr" class="admin-form-label">Subtitle <span class="lang-tag ar">AR</span></label>
+        <input asp-for="SubTitleAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Title" class="admin-form-label">Main Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="Title" class="admin-input" placeholder="Your Partner in Construction & Beyond" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TitleAr" class="admin-form-label">Main Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TitleAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Description" class="admin-form-label">Description <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="Description" rows="3" class="admin-textarea"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DescriptionAr" class="admin-form-label">Description <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="DescriptionAr" rows="3" class="admin-textarea dir-rtl"></textarea>
+    </div> *@
+
+  @*   <div class="col-md-4">
+        <label asp-for="ButtonText" class="admin-form-label">Button Text <span class="lang-tag en">EN</span></label>
+        <input asp-for="ButtonText" class="admin-input" placeholder="Discover More" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ButtonTextAr" class="admin-form-label">Button Text <span class="lang-tag ar">AR</span></label>
+        <input asp-for="ButtonTextAr" class="admin-input dir-rtl" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ButtonLink" class="admin-form-label">Button Link</label>
+        <input asp-for="ButtonLink" class="admin-input" placeholder="/about" />
+    </div> *@
+
+    <div class="col-md-2">
+        <label asp-for="MediaAltText" class="admin-form-label">Media Alt Text</label>
+        <input asp-for="MediaAltText" class="admin-input" />
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <div class="form-check form-switch mb-2">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Active</label>
+        </div>
+    </div>
+</div>

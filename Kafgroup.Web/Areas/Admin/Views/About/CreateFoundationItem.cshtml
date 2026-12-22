@@ -1,0 +1,31 @@
+@model AboutFoundationItemFormModel
+@{
+    ViewData["Title"] = "Add Foundation Tab";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Add Foundation Tab</h2>
+            <p class="admin-card-subtitle">Create a Vision, Mission, or Values tab item.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="About" asp-action="Index" asp-fragment="section-foundation" class="btn-admin-secondary">Back to About</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="About" asp-action="CreateFoundationItem" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <partial name="_FoundationItemFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="About" asp-action="Index" asp-fragment="section-foundation" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Create Foundation Tab</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            initCleanRichTextEditors();
+        });
+    </script>
+}

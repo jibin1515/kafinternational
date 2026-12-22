@@ -1,0 +1,140 @@
+@model NewsFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Title" class="admin-form-label">Article Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="Title" class="admin-input" placeholder="Cultural artifacts and new attitudes" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="TitleAr" class="admin-form-label">Article Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="TitleAr" class="admin-input dir-rtl" placeholder="عنوان الخبر بالعربية" />
+        <span asp-validation-for="TitleAr" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="PageUrl" class="admin-form-label">URL Slug</label>
+        <input asp-for="PageUrl" class="admin-input" placeholder="cultural-artifacts-and-new-attitudes" />
+        <span asp-validation-for="PageUrl" class="text-danger small d-block"></span>
+        <div class="small text-secondary mt-1">
+            Canonical EN: <code>/news/<span data-slug-preview>@(string.IsNullOrWhiteSpace(Model.PageUrl) ? "your-article-slug" : Model.PageUrl)</span></code><br />
+            Canonical AR: <code>/ar/news/<span data-slug-preview>@(string.IsNullOrWhiteSpace(Model.PageUrl) ? "your-article-slug" : Model.PageUrl)</span></code>
+        </div>
+    </div>
+
+    <div class="col-md-2">
+        <label asp-for="Category" class="admin-form-label">Category <span class="lang-tag en">EN</span></label>
+        <input asp-for="Category" class="admin-input" placeholder="Architecture" />
+    </div>
+    <div class="col-md-2">
+        <label asp-for="CategoryAr" class="admin-form-label">Category <span class="lang-tag ar">AR</span></label>
+        <input asp-for="CategoryAr" class="admin-input dir-rtl" placeholder="العمارة" />
+    </div>
+    <div class="col-md-2">
+        <label asp-for="PublishedDate" class="admin-form-label">Published Date</label>
+        <input asp-for="PublishedDate" type="date" class="admin-input" value="@Model.PublishedDate.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="PublishedDate" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Content" class="admin-form-label">Article Content <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="Content" rows="6" class="admin-textarea" placeholder="Full article text shown on the news details page..."></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ContentAr" class="admin-form-label">Article Content <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="ContentAr" rows="6" class="admin-textarea dir-rtl"></textarea>
+    </div>
+
+    <div class="col-12 mt-4">
+        <h3 class="h6 fw-bold mb-1">News Images</h3>
+        <div class="small text-secondary mb-2">Upload the hero banner for the details page, card image for /news and Homepage slider, and main photo inside the article.</div>
+    </div>
+
+    <div class="col-md-4">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Details Page Banner Image",
+            FileInputName = "BannerImageFile",
+            FileInputId = "bannerImageFile",
+            PreviewContainerId = "bannerImagePreviewContainer",
+            PreviewImgId = "bannerImagePreview",
+            RemoveButtonId = "removeBannerImageButton",
+            RemoveInputName = "RemoveBannerImage",
+            RemoveInputId = "removeBannerImage",
+            ExistingPath = Model.BannerImagePath,
+            HelpText = "Hero banner background on this article\x27s details page (falls back to the main News banner in Pages if empty)."
+        }' />
+        <label asp-for="BannerImageAltText" class="admin-form-label">Details Banner Alt Text</label>
+        <input asp-for="BannerImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-4">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Card Thumbnail Image",
+            FileInputName = "CardImageFile",
+            FileInputId = "cardImageFile",
+            PreviewContainerId = "cardImagePreviewContainer",
+            PreviewImgId = "cardImagePreview",
+            RemoveButtonId = "removeCardImageButton",
+            RemoveInputName = "RemoveCardImage",
+            RemoveInputId = "removeCardImage",
+            ExistingPath = Model.CardImagePath,
+            HelpText = "Shown on /news cards and the Homepage News carousel."
+        }' />
+        <label asp-for="CardImageAltText" class="admin-form-label">Card Image Alt Text</label>
+        <input asp-for="CardImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-4">
+        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+            Label = "Details Main Featured Image",
+            FileInputName = "DetailImageFile",
+            FileInputId = "detailImageFile",
+            PreviewContainerId = "detailImagePreviewContainer",
+            PreviewImgId = "detailImagePreview",
+            RemoveButtonId = "removeDetailImageButton",
+            RemoveInputName = "RemoveDetailImage",
+            RemoveInputId = "removeDetailImage",
+            ExistingPath = Model.DetailImagePath,
+            HelpText = "Large photo above the article content on the details page (falls back to Card Image if empty)."
+        }' />
+        <label asp-for="DetailImageAltText" class="admin-form-label">Details Featured Image Alt Text</label>
+        <input asp-for="DetailImageAltText" class="admin-input" />
+    </div>
+
+    <div class="col-md-6 pt-2">
+        <div class="form-check form-switch">
+            <input asp-for="ShowOnHome" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="ShowOnHome" class="form-check-label">Show in Homepage News Carousel</label>
+        </div>
+    </div>
+    <div class="col-md-6 pt-2">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Active (Visible on Public Website)</label>
+        </div>
+    </div>
+
+    <div class="col-12 mt-4">
+        <h3 class="h6 fw-bold mb-1">Detail Page SEO Metadata</h3>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="MetaTitle" class="admin-form-label">SEO Meta Title <span class="lang-tag en">EN</span></label>
+        <input asp-for="MetaTitle" class="admin-input" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MetaTitleAr" class="admin-form-label">SEO Meta Title <span class="lang-tag ar">AR</span></label>
+        <input asp-for="MetaTitleAr" class="admin-input dir-rtl" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="MetaDescription" class="admin-form-label">SEO Meta Description <span class="lang-tag en">EN</span></label>
+        <textarea asp-for="MetaDescription" rows="3" class="admin-textarea"></textarea>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MetaDescriptionAr" class="admin-form-label">SEO Meta Description <span class="lang-tag ar">AR</span></label>
+        <textarea asp-for="MetaDescriptionAr" rows="3" class="admin-textarea dir-rtl"></textarea>
+    </div>
+</div>

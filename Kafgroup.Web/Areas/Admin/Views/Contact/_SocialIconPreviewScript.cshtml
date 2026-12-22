@@ -1,0 +1,38 @@
+@using System.Text.Json
+@{
+    var rulesJson = JsonSerializer.Serialize(SocialIconResolver.Mappings.Select(m => new { keywords = m.Keywords, icon = m.IconClass }));
+}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const nameInput = document.getElementById("Name");
+        const iconEl = document.getElementById("socialIconPreview");
+        const labelEl = document.getElementById("socialIconClassLabel");
+        if (!nameInput || !iconEl || !labelEl) return;
+
+        const rules = @Html.Raw(rulesJson);
+
+        function resolveIcon(raw) {
+            const val = (raw || "").trim().toLowerCase();
+            if (!val) return "ri-global-line";
+            if (val === "x" || val === "x.com" || val === "x / twitter" || val === "twitter / x") {
+                return "ri-twitter-x-fill";
+            }
+            for (const rule of rules) {
+                for (const kw of rule.keywords) {
+                    if (kw.length <= 2 ? val === kw : val.includes(kw)) {
+                        return rule.icon;
+                    }
+                }
+            }
+            return "ri-global-line";
+        }
+
+        function updatePreview() {
+            const cls = resolveIcon(nameInput.value);
+            iconEl.className = cls;
+            labelEl.textContent = cls;
+        }
+
+        nameInput.addEventListener("input", updatePreview);
+    });
+</script>

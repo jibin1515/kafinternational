@@ -1,0 +1,165 @@
+@using Kafgroup.Application.Common
+@using Kafgroup.Domain.Entities
+@inject Kafgroup.Application.Services.IContactService ContactService
+@inject Kafgroup.Application.Services.IPageSettingService PageSettingService
+@{
+    var isArabic = (ViewData["IsArabic"] as bool?) ?? false;
+    var assetBase = isArabic ? "/ar/assets" : "/en/assets";
+    var homeHref = isArabic ? "/ar" : "/";
+    var langPrefix = isArabic ? "/ar" : "";
+    var site = await ContactService.GetSiteSettingsAsync();
+    var socialLinks = await ContactService.GetActiveSocialLinksAsync();
+    var footerPages = await PageSettingService.GetFooterPagesAsync();
+    string? L(string? en, string? ar) => isArabic && !string.IsNullOrWhiteSpace(ar) ? ar : en;
+
+    string ResolveFooterHref(PageSetting page)
+    {
+        var publicUrl = StandardPages.GetPublicUrl(page.PageSlug);
+        if (!isArabic)
+        {
+            return publicUrl;
+        }
+
+        return publicUrl == "/" ? "/ar" : "/ar" + publicUrl;
+    }
+
+    string ResolveFooterLabel(PageSetting page)
+    {
+        if (!isArabic)
+        {
+            return page.PageName;
+        }
+
+        if (!string.IsNullOrWhiteSpace(page.PageNameAr)) return page.PageNameAr;
+        if (!string.IsNullOrWhiteSpace(page.BannerTitleAr)) return page.BannerTitleAr;
+        if (!string.IsNullOrWhiteSpace(page.BreadcrumbLabelAr)) return page.BreadcrumbLabelAr;
+        return StandardPages.FindBySlug(page.PageSlug)?.BannerTitleAr ?? page.PageName;
+    }
+
+    var tagline = L(site?.FooterTagline, site?.FooterTaglineAr);
+    var address = L(site?.Address, site?.AddressAr);
+    var email = site?.Email1;
+    var getInTouchText = L(site?.GetInTouchText, site?.GetInTouchTextAr);
+    var phone1 = site?.Phone1;
+    var phone2 = site?.Phone2;
+    var copyright = L(site?.CopyrightText, site?.CopyrightTextAr);
+    var hasSocial = socialLinks.Count > 0;
+}
+<footer class="footer-wrapper footer-layout3">
+    <div class="container">
+        <div class="widget-area">
+            <div class="row justify-content-between">
+                <div class="col-md-6 col-xl-3">
+                    <div class="widget widget-about footer-widget">
+                        <a href="@homeHref"><img src="@assetBase/img/KAF-Logo.png" alt="KAF"></a>
+                        <a href="@homeHref"><img src="@assetBase/img/KAF-Logo-white.png" alt="KAF"></a>
+                        @if (!string.IsNullOrWhiteSpace(tagline))
+                        {
+                            <h4 class="about-year">@tagline</h4>
+                        }
+                    </div>
+                </div>
+                @if (footerPages.Count > 0)
+                {
+                    var splitIndex = (int)Math.Ceiling(footerPages.Count / 2.0);
+                    var firstColumn = footerPages.Take(splitIndex).ToList();
+                    var secondColumn = footerPages.Skip(splitIndex).ToList();
+                    <div class="col-md-6 col-xl-auto">
+                        <div class="widget widget_nav_menu footer-widget">
+                            <h3 class="widget_title">@(isArabic ? "روابط مفيدة" : "Useful Links")</h3>
+                            <div class="menu-all-pages-container grid-style">
+                                <ul class="menu">
+                                    @foreach (var footerPage in firstColumn)
+                                    {
+                                        <li><a href="@ResolveFooterHref(footerPage)">@ResolveFooterLabel(footerPage)</a></li>
+                                    }
+                                </ul>
+                                @if (secondColumn.Count > 0)
+                                {
+                                    <ul class="menu">
+                                        @foreach (var footerPage in secondColumn)
+                                        {
+                                            <li><a href="@ResolveFooterHref(footerPage)">@ResolveFooterLabel(footerPage)</a></li>
+                                        }
+                                    </ul>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(address) || !string.IsNullOrWhiteSpace(email) || !string.IsNullOrWhiteSpace(getInTouchText))
+                {
+                    <div class="col-md-6 col-xl-auto">
+                        <div class="widget footer-widget widget-contact">
+                            @if (!string.IsNullOrWhiteSpace(address))
+                            {
+                                <h3 class="widget_title">@(isArabic ? "عنوان المكتب" : "Office Address")</h3>
+                                <p class="contact-text">@address</p>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(email) || !string.IsNullOrWhiteSpace(getInTouchText))
+                            {
+                                <h3 class="widget_title">@(isArabic ? "البريد الإلكتروني" : "Email Address")</h3>
+                                @if (!string.IsNullOrWhiteSpace(getInTouchText))
+                                {
+                                    <p class="footer-text"><a href="@(langPrefix)/contact">@getInTouchText</a></p>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(email))
+                                {
+                                    <p class="footer-text"><a href="mailto:@email">@email</a></p>
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(phone1) || !string.IsNullOrWhiteSpace(phone2) || hasSocial)
+                {
+                    <div class="col-md-6 col-xl-auto">
+                        <div class="widget footer-widget">
+                            @if (!string.IsNullOrWhiteSpace(phone1) || !string.IsNullOrWhiteSpace(phone2))
+                            {
+                                <h3 class="widget_title">@(isArabic ? "رقم الهاتف" : "Phone Number")</h3>
+                                @if (!string.IsNullOrWhiteSpace(phone1))
+                                {
+                                    <p class="footer-text">
+                                        <a href="tel:@phone1.Replace(" ", "")">@phone1</a>
+                                    </p>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(phone2))
+                                {
+                                    <p class="footer-text">
+                                        <a href="tel:@phone2.Replace(" ", "")">@phone2</a>
+                                    </p>
+                                }
+                            }
+                            @if (hasSocial)
+                            {
+                                <h3 class="widget_title">@(isArabic ? "تابعنا" : "Follow Us")</h3>
+                                <div class="social-btn style2">
+                                    @foreach (var social in socialLinks)
+                                    {
+                                        var iconCls = string.IsNullOrWhiteSpace(social.IconClass)
+                                            ? SocialIconResolver.ResolveIconClass(social.Name)
+                                            : social.IconClass;
+                                        <a href="@social.Url" target="_blank" rel="noopener noreferrer" title="@social.Name" aria-label="@social.Name"><i class="@iconCls"></i></a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(copyright))
+    {
+        <div class="container-fluid">
+            <div class="copyright-wrap">
+                <div class="row justify-content-center">
+                    <div class="col-auto align-self-center">
+                        <p class="copyright-text text-center">@copyright</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</footer>

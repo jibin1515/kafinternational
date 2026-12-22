@@ -1,0 +1,25 @@
+@model ClientFormModel
+@{
+    ViewData["Title"] = "Edit Client / Partner Logo";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Edit Client / Partner Logo</h2>
+            <p class="admin-card-subtitle">Update group (Our Partners / Our Clients), logo image, or visibility.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Clients" asp-action="Index" class="btn-admin-secondary">Back to Clients &amp; Partners</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Clients" asp-action="Edit" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="DisplayOrder" />
+        <partial name="_ClientFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="Clients" asp-action="Index" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Save Changes</button>
+        </div>
+    </form>
+</div>

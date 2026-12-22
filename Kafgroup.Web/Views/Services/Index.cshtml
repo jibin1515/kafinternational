@@ -1,0 +1,93 @@
+@model Kafgroup.Application.DTOs.ServicePublicIndexDto
+@{
+    var assetBase = Model.IsArabic ? "/ar/assets" : "/en/assets";
+    var langPrefix = Model.IsArabic ? "/ar" : string.Empty;
+    var homeHref = Model.IsArabic ? "/ar" : "/";
+    string L(string? en, string? ar) => Model.IsArabic && !string.IsNullOrWhiteSpace(ar) ? ar : (en ?? string.Empty);
+
+    var bannerBg = string.IsNullOrWhiteSpace(Model.PageBanner?.BannerImagePath) ? null : Model.PageBanner.BannerImagePath;
+    var bannerTitle = L(Model.PageBanner?.BannerTitle, Model.PageBanner?.BannerTitleAr);
+    if (string.IsNullOrWhiteSpace(bannerTitle))
+    {
+        bannerTitle = Model.IsArabic ? "خدماتنا" : "Our Service";
+    }
+
+    var breadcrumbLabel = L(Model.PageBanner?.BreadcrumbLabel, Model.PageBanner?.BreadcrumbLabelAr);
+    if (string.IsNullOrWhiteSpace(breadcrumbLabel))
+    {
+        breadcrumbLabel = Model.IsArabic ? "الخدمات" : "Service";
+    }
+
+    var defaultBtnText = Model.IsArabic ? "استكشف الخدمة" : "EXPLORE SERVICE";
+}
+
+<div class="breadcumb-wrapper" data-bg-src="@bannerBg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcumb-content">
+                    <h1 class="breadcumb-title">@bannerTitle</h1>
+                    <ul class="breadcumb-menu">
+                        <li><a href="@homeHref"><i class="ri-home-4-fill"></i> @(Model.IsArabic ? "الرئيسية" : "HOME")</a></li>
+                        <li class="active">@breadcrumbLabel</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--Service Area-->
+<div class="space-hd-bottom pb-0">
+    <div class="service-area-6 space overflow-hidden position-relative pt-5 pb-0">
+        <div class="section-animation-shape1-1 shape-mockup animation-infinite" data-top="0" data-bg-src="@assetBase/img/shape/global-line-shape1.png"></div>
+        <div class="container">
+            <div class="service-card-wrap6">
+                @if (Model.Services.Count == 0)
+                {
+                    <div class="py-5 text-center">
+                      
+                        <p class="sec-text">@(Model.IsArabic ? "لا توجد خدمات مضافة حالياً." : "Services have not been added yet.")</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        @foreach (var service in Model.Services)
+                        {
+                            var sTitle = L(service.Title, service.TitleAr);
+                            var sDesc = L(service.ShortDescription, service.ShortDescriptionAr);
+                            var sBtn = L(service.ButtonText, service.ButtonTextAr);
+                            if (string.IsNullOrWhiteSpace(sBtn))
+                            {
+                                sBtn = defaultBtnText;
+                            }
+                            var sUrl = $"{langPrefix}/services/{service.PageUrl}";
+
+                            <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-6 col-sm-12 pt-25">
+                                <div class="service-card style6">
+                                    @if (!string.IsNullOrWhiteSpace(service.CardImagePath))
+                                    {
+                                        <div class="service-card-thumb">
+                                            <img src="@service.CardImagePath" alt="@(service.CardImageAltText ?? sTitle)">
+                                        </div>
+                                    }
+                                    <div class="service-card_content">
+                                        <h4 class="service-card_title"><a href="@sUrl">@sTitle</a></h4>
+                                        @if (!string.IsNullOrWhiteSpace(sDesc))
+                                        {
+                                            <p class="service-card_text">@sDesc</p>
+                                        }
+                                        <div class="btn-group">
+                                            <a href="@sUrl" class="btn">@sBtn <i class="ri-arrow-right-up-line"></i></a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

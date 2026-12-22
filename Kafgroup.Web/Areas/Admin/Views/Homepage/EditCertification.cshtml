@@ -1,0 +1,24 @@
+@model HomeCertificationFormModel
+@{
+    ViewData["Title"] = "Edit Certificate";
+}
+
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Edit Certificate</h2>
+            <p class="admin-card-subtitle">Update certificate image and details.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Homepage" asp-action="Index" asp-fragment="section-certifications" class="btn-admin-secondary">Back to Homepage</a>
+    </div>
+
+    <form asp-area="Admin" asp-controller="Homepage" asp-action="EditCertification" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <partial name="_CertificationFormFields" model="Model" />
+        <div class="mt-4 d-flex gap-2 justify-content-end">
+            <a asp-area="Admin" asp-controller="Homepage" asp-action="Index" asp-fragment="section-certifications" class="btn-admin-secondary">Cancel</a>
+            <button type="submit" class="btn-admin-primary">Save Changes</button>
+        </div>
+    </form>
+</div>
