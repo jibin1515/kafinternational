@@ -45,11 +45,7 @@
                 <i class="ri-information-line admin-nav-icon"></i>
                 <span>About Page</span>
             </a>
-            <a asp-area="Admin" asp-controller="Subsidiaries" asp-action="Index"
-               class="admin-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Subsidiaries" ? "active" : "")">
-                <i class="ri-building-2-line admin-nav-icon"></i>
-                <span>Subsidiaries</span>
-            </a>
+        
             <a asp-area="Admin" asp-controller="Pages" asp-action="Index"
                class="admin-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Pages" ? "active" : "")">
                 <i class="ri-pages-line admin-nav-icon"></i>
@@ -66,6 +62,12 @@
                class="admin-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Projects" ? "active" : "")">
                 <i class="ri-briefcase-4-line admin-nav-icon"></i>
                 <span>Projects</span>
+
+            </a>
+            <a asp-area="Admin" asp-controller="Subsidiaries" asp-action="Index"
+               class="admin-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Subsidiaries" ? "active" : "")">
+                <i class="ri-building-2-line admin-nav-icon"></i>
+                <span>Subsidiaries</span>
             </a>
             <a asp-area="Admin" asp-controller="Clients" asp-action="Index"
                class="admin-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Clients" ? "active" : "")">
@@ -76,6 +78,11 @@
                class="admin-nav-link @(currentCtrl == "News" ? "active" : "")">
                 <i class="ri-newspaper-line admin-nav-icon"></i>
                 <span>News</span>
+            </a>
+            <a asp-area="Admin" asp-controller="Contact" asp-action="Index"
+               class="admin-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Contact" ? "active" : "")">
+                <i class="ri-contacts-book-line admin-nav-icon"></i>
+                <span>Contact &amp; Footer</span>
             </a>
 
             <div class="admin-nav-group">SEO</div>
@@ -148,11 +155,7 @@
             </div>
 
             <div class="admin-nav-group">Settings</div>
-            <a asp-area="Admin" asp-controller="Contact" asp-action="Index"
-               class="admin-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Contact" ? "active" : "")">
-                <i class="ri-contacts-book-line admin-nav-icon"></i>
-                <span>Contact &amp; Footer</span>
-            </a>
+           
             <a asp-area="Admin" asp-controller="SmtpSettings" asp-action="Index"
                class="admin-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SmtpSettings" ? "active" : "")">
                 <i class="ri-mail-settings-line admin-nav-icon"></i>
@@ -189,8 +192,8 @@
                 <h1 class="admin-topbar-title">@ViewData["Title"]</h1>
                 <div class="admin-topbar-actions">
                     <span class="text-secondary small">@User.Identity?.Name</span>
-                    <a href="/" target="_blank" class="btn-admin-secondary">EN Site</a>
-                    <a href="/ar" target="_blank" class="btn-admin-secondary">AR Site</a>
+                 @*    <a href="/" target="_blank" class="btn-admin-secondary">EN Site</a>
+                    <a href="/ar" target="_blank" class="btn-admin-secondary">AR Site</a> *@
                 </div>
             </header>
 
