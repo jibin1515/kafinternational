@@ -8,6 +8,7 @@ namespace Kafgroup.Application
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.AddScoped<IHomepageService, HomepageService>();
+            services.AddScoped<INavbarService, NavbarService>();
             services.AddScoped<IAboutService, AboutService>();
             services.AddScoped<IPageSettingService, PageSettingService>();
             services.AddScoped<IServiceCatalogService, ServiceCatalogService>();

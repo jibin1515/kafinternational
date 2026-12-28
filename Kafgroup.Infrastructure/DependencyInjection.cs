@@ -26,6 +26,7 @@ namespace Kafgroup.Infrastructure
 
             services.AddScoped<ICmsRepository, EfCmsRepository>();
             services.AddScoped<IHomepageRepository, HomepageRepository>();
+            services.AddScoped<INavbarRepository, NavbarRepository>();
             services.AddScoped<IServiceRepository, ServiceRepository>();
             services.AddScoped<IProjectRepository, ProjectRepository>();
             services.AddScoped<INewsRepository, NewsRepository>();

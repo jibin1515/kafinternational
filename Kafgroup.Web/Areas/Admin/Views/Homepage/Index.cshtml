@@ -133,6 +133,7 @@
                 <input type="text" name="IconAltText" class="admin-input" value="@Model.Intro?.IconAltText" />
             </div>
             <div class="col-md-4">
+                <small style="display: block; color: #8b9093; margin-top: 4px; font-size: 12.5px;">Recommended size:641x 200px.</small>
                 <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
                     Label = "KAF White Logo",
                     FileInputName = "LogoFile",
@@ -278,6 +279,7 @@
                 <textarea name="DescriptionAr" rows="4" class="admin-textarea dir-rtl">@Model.About?.DescriptionAr</textarea>
             </div>
             <div class="col-md-4">
+                <small style="display: block; color: #8b9093; margin-top: 4px; font-size: 12.5px;">Recommended size:405x 500px.</small>
                 <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
                     Label = "About Image 1 (Main)",
                     FileInputName = "Image1File",
@@ -293,6 +295,7 @@
                 <input type="text" name="Image1AltText" class="admin-input" value="@Model.About?.Image1AltText" />
             </div>
             <div class="col-md-4">
+                <small style="display: block; color: #8b9093; margin-top: 4px; font-size: 12.5px;">Recommended size:400x 500px.</small>
                 <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
                     Label = "About Image 2 (Overlay)",
                     FileInputName = "Image2File",
@@ -308,6 +311,7 @@
                 <input type="text" name="Image2AltText" class="admin-input" value="@Model.About?.Image2AltText" />
             </div>
             <div class="col-md-4">
+                <small style="display: block; color: #8b9093; margin-top: 4px; font-size: 12.5px;">Recommended size:98x98px.</small>
                 <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
                     Label = "Floating Badge Logo",
                     FileInputName = "LogoFile",
@@ -542,6 +546,7 @@
                 <input type="text" name="ButtonLink" class="admin-input" value="@Model.CallToAction?.ButtonLink" placeholder="/projects" />
             </div>
             <div class="col-md-6">
+                <small style="display: block; color: #8b9093; margin-top: 4px; font-size: 12.5px;">Recommended size:1362x 700px.</small>
                 <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
                     Label = "CTA Background Image",
                     FileInputName = "ImageFile",

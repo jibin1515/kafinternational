@@ -3,6 +3,7 @@
 @inject Kafgroup.Application.Services.IServiceCatalogService ServiceCatalog
 @inject Kafgroup.Application.Services.IContactService ContactService
 @inject Kafgroup.Application.Services.IPageSettingService PageSettingService
+@inject Kafgroup.Application.Services.INavbarService NavbarService
 @{
     var isArabic = (ViewData["IsArabic"] as bool?) ?? false;
     var assetBase = isArabic ? "/ar/assets" : "/en/assets";
@@ -12,6 +13,8 @@
     var siteContact = await ContactService.GetSiteSettingsAsync();
     var sideSocialLinks = await ContactService.GetActiveSocialLinksAsync();
     var headerPages = await PageSettingService.GetAllAsync();
+    var navVisibility = await NavbarService.GetVisibilityMapAsync();
+    bool IsMenuVisible(string slug) => !navVisibility.TryGetValue(slug, out var visible) || visible;
     var pagesBySlug = new Dictionary<string, PageSetting>(StringComparer.OrdinalIgnoreCase);
     foreach (var pageItem in headerPages)
     {
@@ -46,6 +49,7 @@
         ("news", "News", "الأخبار", false, 5),
         ("contact", "Contact", "اتصل بنا", false, 6)
     }
+    .Where(item => IsMenuVisible(item.Slug))
     .OrderBy(item => pagesBySlug.TryGetValue(item.Slug, out var pg) && pg.DisplayOrder > 0 ? pg.DisplayOrder : int.MaxValue)
     .ThenBy(item => item.DefaultIndex)
     .ToList();
@@ -220,9 +224,12 @@
 
                     <div class="col-auto ms-auto d-xl-block">
                         <div class="header-button">
-                            <a href="@(langPrefix)/contact" class="btn d-xxl-flex">
-                                @(isArabic ? NavLabel("contact", "Contact Us", "اتصل بنا") : "Contact Us") <i class="ri-arrow-right-up-line"></i>
-                            </a>
+                            @if (IsMenuVisible(NavbarSections.Contact))
+                            {
+                                <a href="@(langPrefix)/contact" class="btn d-xxl-flex">
+                                    @(isArabic ? NavLabel("contact", "Contact Us", "اتصل بنا") : "Contact Us") <i class="ri-arrow-right-up-line"></i>
+                                </a>
+                            }
 
                             <a href="@switchHref" class="d-xxl-flex" title="@(isArabic ? "English" : "Arabic")">
                                 <img src="@assetBase/img/en-ar.png" alt="@(isArabic ? "English" : "Arabic")">

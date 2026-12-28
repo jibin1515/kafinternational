@@ -44,8 +44,10 @@
     var phone2 = site?.Phone2;
     var copyright = L(site?.CopyrightText, site?.CopyrightTextAr);
     var hasSocial = socialLinks.Count > 0;
+    var isHomePage = StandardPages.IsHomeSlug(ViewData["PageSlug"] as string);
 }
-<footer class="footer-wrapper footer-layout3">
+<footer class="footer-wrapper footer-layout3@(isHomePage ? "" : " pt-30")">
+    <div class="section-animation-shape1-1 shape-mockup animation-infinite" data-top="0" data-bg-src="@assetBase/img/shape/global-line-shape1.png"></div>
     <div class="container">
         <div class="widget-area">
             <div class="row justify-content-between">

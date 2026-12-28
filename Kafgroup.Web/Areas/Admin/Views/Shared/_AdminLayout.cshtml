@@ -51,6 +51,11 @@
                 <i class="ri-pages-line admin-nav-icon"></i>
                 <span>Pages &amp; Banners</span>
             </a>
+            <a asp-area="Admin" asp-controller="Navbar" asp-action="Index"
+               class="admin-nav-link @(currentCtrl == "Navbar" ? "active" : "")">
+                <i class="ri-layout-top-line admin-nav-icon"></i>
+                <span>Navbar Menus</span>
+            </a>
 
             <div class="admin-nav-group">Origin Modules</div>
             <a asp-area="Admin" asp-controller="Services" asp-action="Index"

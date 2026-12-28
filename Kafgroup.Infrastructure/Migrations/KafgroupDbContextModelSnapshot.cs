@@ -1583,6 +1583,44 @@ namespace Kafgroup.Infrastructure.Migrations
                     b.ToTable("HomeServices", (string)null);
                 });
 
+            modelBuilder.Entity("Kafgroup.Domain.Entities.NavbarSection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("MenuKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("MenuName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MenuKey")
+                        .IsUnique();
+
+                    b.ToTable("NavbarSections", (string)null);
+                });
+
             modelBuilder.Entity("Kafgroup.Domain.Entities.NewsArticle", b =>
                 {
                     b.Property<int>("Id")

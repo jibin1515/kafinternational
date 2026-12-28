@@ -41,6 +41,7 @@ namespace Kafgroup.Infrastructure.Persistence
         public DbSet<SocialMediaLink> SocialMediaLinks => Set<SocialMediaLink>();
         public DbSet<SmtpSetting> SmtpSettings => Set<SmtpSetting>();
         public DbSet<AdminAccount> AdminAccounts => Set<AdminAccount>();
+        public DbSet<NavbarSection> NavbarSections => Set<NavbarSection>();
 
         // About Module
         public DbSet<AboutIntro> AboutIntros => Set<AboutIntro>();
@@ -637,6 +638,14 @@ namespace Kafgroup.Infrastructure.Persistence
                 entity.Property(r => r.ToUrl).HasMaxLength(500);
                 entity.HasIndex(r => r.FromPath).IsUnique();
                 entity.HasIndex(r => r.IsActive);
+            });
+
+            modelBuilder.Entity<NavbarSection>(entity =>
+            {
+                entity.ToTable("NavbarSections");
+                entity.Property(e => e.MenuKey).HasMaxLength(64).IsRequired();
+                entity.Property(e => e.MenuName).HasMaxLength(150).IsRequired();
+                entity.HasIndex(e => e.MenuKey).IsUnique();
             });
         }
 

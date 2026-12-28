@@ -1,0 +1,182 @@
+@model NavbarAdminDashboardDto
+@{
+    ViewData["Title"] = "Navbar Menus";
+}
+
+<nav class="admin-breadcrumb" aria-label="Breadcrumb">
+    <i class="ri-home-4-fill text-warning"></i>
+    <span class="crumb-sep">&gt;</span>
+    <span class="crumb-current">Navbar Menus</span>
+</nav>
+
+<div class="origin-module-banner">
+    <div>
+        <strong>Synced Visibility:</strong> Hiding a navbar menu hides it from both desktop &amp; mobile navigation and automatically marks its linked Homepage section as <strong>Inactive</strong>.
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <a asp-area="Admin" asp-controller="Homepage" asp-action="Index" class="btn-admin-secondary">
+            <i class="ri-home-4-line"></i>
+            <span>Open Homepage Sections</span>
+        </a>
+        <a asp-area="Admin" asp-controller="Pages" asp-action="Index" class="btn-admin-secondary">
+            <i class="ri-pages-line"></i>
+            <span>Manage Titles &amp; Order</span>
+        </a>
+    </div>
+</div>
+
+<div class="admin-card">
+    @Html.AntiForgeryToken()
+    <div class="admin-card-header">
+        <div>
+            <h2 class="admin-card-title">Navbar Menu Visibility</h2>
+            <p class="admin-card-subtitle">Toggle header menus on or off across the live public website and homepage sections.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="status-pill active">
+                <span class="status-dot"></span>
+                <span><strong id="visibleMenuCount">@Model.VisibleCount</strong> Visible</span>
+            </span>
+            <span class="status-pill inactive">
+                <span class="status-dot"></span>
+                <span><strong id="hiddenMenuCount">@Model.HiddenCount</strong> Hidden</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="admin-table" id="navbarMenusTable">
+            <thead>
+                <tr>
+                    <th style="width: 72px;">Order</th>
+                    <th>Menu Title (EN)</th>
+                    <th>Menu Title (AR)</th>
+                    <th>Public URL</th>
+                    <th>Homepage Section Sync</th>
+                    <th>Navbar Status</th>
+                    <th>Show Menu</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Menus)
+                {
+                    <tr data-menu-key="@item.MenuKey">
+                        <td><span class="order-badge">@item.DisplayOrder</span></td>
+                        <td class="fw-semibold">@item.MenuName</td>
+                        <td>
+                            <div class="dir-rtl">@item.MenuNameAr</div>
+                        </td>
+                        <td>
+                            <a href="@item.RoutePath" target="_blank" class="public-url-link" title="Open @item.RoutePath">
+                                <span>@item.RoutePath</span>
+                                <i class="ri-external-link-line"></i>
+                            </a>
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(item.HomepageSectionName) && item.IsHomepageSectionActive.HasValue)
+                            {
+                                var homeActive = item.IsHomepageSectionActive.Value;
+                                <div class="d-inline-flex flex-column align-items-center gap-1">
+                                    <span class="small text-secondary">@item.HomepageSectionName</span>
+                                    <span id="home-pill-@item.MenuKey" class="status-pill @(homeActive ? "active" : "inactive")">
+                                        <span class="status-dot"></span>
+                                        <span>@(homeActive ? "Active" : "Inactive")</span>
+                                    </span>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-secondary small">&mdash; Header Only &mdash;</span>
+                            }
+                        </td>
+                        <td>
+                            <span id="status-pill-@item.MenuKey" class="status-pill @(item.IsVisible ? "active" : "inactive")">
+                                <span class="status-dot"></span>
+                                <span class="status-text">@(item.IsVisible ? "Visible" : "Hidden")</span>
+                            </span>
+                        </td>
+                        <td>
+                            <div class="form-check form-switch d-inline-flex justify-content-center mb-0">
+                                <input class="form-check-input section-toggle navbar-menu-toggle"
+                                       type="checkbox"
+                                       role="switch"
+                                       data-menu-key="@item.MenuKey"
+                                       checked="@(item.IsVisible ? "checked" : null)"
+                                       aria-label="Toggle @item.MenuName navbar menu visibility" />
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const toggleUrl = "@Url.Action("ToggleSection", "Navbar", new { area = "Admin" })";
+            const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            const visibleCountEl = document.getElementById("visibleMenuCount");
+            const hiddenCountEl = document.getElementById("hiddenMenuCount");
+
+            function refreshCounts() {
+                const toggles = Array.from(document.querySelectorAll(".navbar-menu-toggle"));
+                const visible = toggles.filter(t => t.checked).length;
+                if (visibleCountEl) visibleCountEl.textContent = String(visible);
+                if (hiddenCountEl) hiddenCountEl.textContent = String(toggles.length - visible);
+            }
+
+            document.querySelectorAll(".navbar-menu-toggle").forEach(function (checkbox) {
+                checkbox.addEventListener("change", function () {
+                    const menuKey = this.getAttribute("data-menu-key");
+                    const isActive = this.checked;
+                    const navPill = document.getElementById("status-pill-" + menuKey);
+                    const homePill = document.getElementById("home-pill-" + menuKey);
+                    const headers = { "Content-Type": "application/json" };
+                    if (tokenInput) {
+                        headers["RequestVerificationToken"] = tokenInput.value;
+                    }
+
+                    checkbox.disabled = true;
+
+                    fetch(toggleUrl, {
+                        method: "POST",
+                        headers: headers,
+                        body: JSON.stringify({ sectionKey: menuKey, isActive: isActive })
+                    }).then(function (res) {
+                        if (!res.ok) {
+                            throw new Error("Failed to toggle menu");
+                        }
+                        return res.json();
+                    }).then(function (data) {
+                        if (navPill) {
+                            navPill.classList.toggle("active", data.isActive);
+                            navPill.classList.toggle("inactive", !data.isActive);
+                            const txt = navPill.querySelector(".status-text");
+                            if (txt) txt.textContent = data.isActive ? "Visible" : "Hidden";
+                        }
+
+                        if (homePill && data.homepageSectionActive !== null && data.homepageSectionActive !== undefined) {
+                            const hActive = !!data.homepageSectionActive;
+                            homePill.classList.toggle("active", hActive);
+                            homePill.classList.toggle("inactive", !hActive);
+                            const spans = homePill.querySelectorAll("span");
+                            if (spans.length > 1) {
+                                spans[1].textContent = hActive ? "Active" : "Inactive";
+                            }
+                        }
+
+                        refreshCounts();
+                    }).catch(function () {
+                        checkbox.checked = !isActive;
+                        refreshCounts();
+                        alert("Failed to update navbar menu visibility. Please try again.");
+                    }).finally(function () {
+                        checkbox.disabled = false;
+                    });
+                });
+            });
+        });
+    </script>
+}
