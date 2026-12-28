@@ -474,6 +474,57 @@ body.admin-body {
     color: #ffffff;
 }
 
+.btn-admin-danger {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-admin-danger:hover:not(:disabled) {
+    background: #fecaca;
+    color: #991b1b;
+}
+
+.btn-admin-danger:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.table-row-checkbox {
+    width: 18px !important;
+    height: 18px !important;
+    margin: 0 auto !important;
+    float: none !important;
+    cursor: pointer;
+    background-color: #ffffff !important;
+    border: 1.5px solid #94a3b8 !important;
+    border-radius: 5px !important;
+    accent-color: #7c3aed;
+}
+
+.table-row-checkbox:checked {
+    background-color: #7c3aed !important;
+    border-color: #7c3aed !important;
+}
+
+.table-row-checkbox:indeterminate {
+    background-color: #7c3aed !important;
+    border-color: #7c3aed !important;
+}
+
+.admin-table tbody tr.table-row-selected {
+    background: #f5f3ff;
+}
+
 .btn-admin-secondary {
     background: rgba(255, 255, 255, 0.14);
     border: 1px solid rgba(255, 255, 255, 0.28);

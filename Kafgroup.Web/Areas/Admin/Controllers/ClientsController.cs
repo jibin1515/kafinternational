@@ -37,14 +37,23 @@ namespace Kafgroup.Web.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ClientFormModel model, bool removeImage = false, CancellationToken cancellationToken = default)
         {
-            var hasFile = model.ImageFile is not null && model.ImageFile.Length > 0 && !removeImage && !model.RemoveImage;
-            if (!hasFile)
+            var files = new List<IFormFile>();
+            if (model.ImageFiles is { Count: > 0 })
             {
-                ModelState.AddModelError(nameof(model.ImageFile), "Please upload a logo image.");
+                files.AddRange(model.ImageFiles.Where(f => f is not null && f.Length > 0));
             }
-            else if (!FileStorage.IsAllowedImage(model.ImageFile!.FileName))
+            if (files.Count == 0 && model.ImageFile is not null && model.ImageFile.Length > 0 && !removeImage && !model.RemoveImage)
             {
-                ModelState.AddModelError(nameof(model.ImageFile), "Please upload a valid image file.");
+                files.Add(model.ImageFile);
+            }
+
+            if (files.Count == 0)
+            {
+                ModelState.AddModelError(nameof(model.ImageFile), "Please select at least one logo image.");
+            }
+            else if (files.Any(f => !FileStorage.IsAllowedImage(f.FileName)))
+            {
+                ModelState.AddModelError(nameof(model.ImageFile), "All selected files must be valid image files.");
             }
 
             if (!ModelState.IsValid)
@@ -52,26 +61,39 @@ namespace Kafgroup.Web.Areas.Admin.Controllers
                 return View(model);
             }
 
-            var logoPath = await ResolveImageFileAsync(model.ImageFile, null, false, "clients", cancellationToken);
-            if (string.IsNullOrWhiteSpace(logoPath))
+            var savedCount = 0;
+            foreach (var file in files)
             {
-                ModelState.AddModelError(nameof(model.ImageFile), "Please upload a valid logo image.");
+                var logoPath = await ResolveImageFileAsync(file, null, false, "clients", cancellationToken);
+                if (string.IsNullOrWhiteSpace(logoPath))
+                {
+                    continue;
+                }
+
+                await _clientCatalog.SaveAsync(new Client
+                {
+                    Type = ClientGroups.Normalize(model.Type),
+                    Name = string.Empty,
+                    NameAr = null,
+                    LogoPath = logoPath,
+                    LogoAltText = model.LogoAltText?.Trim(),
+                    WebsiteUrl = null,
+                    ShowOnHome = true,
+                    IsActive = model.IsActive
+                }, cancellationToken);
+
+                savedCount++;
+            }
+
+            if (savedCount == 0)
+            {
+                ModelState.AddModelError(nameof(model.ImageFile), "Please upload valid logo image file(s).");
                 return View(model);
             }
 
-            await _clientCatalog.SaveAsync(new Client
-            {
-                Type = ClientGroups.Normalize(model.Type),
-                Name = string.Empty,
-                NameAr = null,
-                LogoPath = logoPath,
-                LogoAltText = model.LogoAltText?.Trim(),
-                WebsiteUrl = null,
-                ShowOnHome = true,
-                IsActive = model.IsActive
-            }, cancellationToken);
-
-            TempData["SuccessMessage"] = "Logo added successfully.";
+            TempData["SuccessMessage"] = savedCount == 1
+                ? "Logo added successfully."
+                : $"{savedCount} logos added successfully.";
             return RedirectToAction(nameof(Index), "Clients", new { area = "Admin" });
         }
 
@@ -152,6 +174,28 @@ namespace Kafgroup.Web.Areas.Admin.Controllers
             }
 
             TempData["SuccessMessage"] = "Logo deleted successfully.";
+            return RedirectToAction(nameof(Index), "Clients", new { area = "Admin" });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteSelected([FromForm] List<int> selectedIds, CancellationToken cancellationToken)
+        {
+            if (selectedIds is null || selectedIds.Count == 0)
+            {
+                TempData["ErrorMessage"] = "Please select at least one logo to delete.";
+                return RedirectToAction(nameof(Index), "Clients", new { area = "Admin" });
+            }
+
+            var deletedItems = await _clientCatalog.DeleteManyAsync(selectedIds, cancellationToken);
+            foreach (var item in deletedItems)
+            {
+                FileStorage.DeleteFile(item.LogoPath);
+            }
+
+            TempData["SuccessMessage"] = deletedItems.Count == 1
+                ? "1 logo deleted successfully."
+                : $"{deletedItems.Count} logos deleted successfully.";
             return RedirectToAction(nameof(Index), "Clients", new { area = "Admin" });
         }
 

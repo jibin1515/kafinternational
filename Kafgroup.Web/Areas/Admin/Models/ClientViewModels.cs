@@ -17,6 +17,7 @@ namespace Kafgroup.Web.Areas.Admin.Models
         public string? LogoAltText { get; set; }
 
         public IFormFile? ImageFile { get; set; }
+        public List<IFormFile>? ImageFiles { get; set; }
         public bool RemoveImage { get; set; }
 
         public int DisplayOrder { get; set; }

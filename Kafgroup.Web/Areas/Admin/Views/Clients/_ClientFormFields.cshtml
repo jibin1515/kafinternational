@@ -19,19 +19,36 @@
 
     <div class="col-md-6">
         <small style="display: block; color: #8b9093; margin-top: 4px; font-size: 12.5px;">Recommended size:300x 137px.</small>
-        <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
-            Label = "Logo Image",
-            FileInputName = "ImageFile",
-            FileInputId = "imageFile",
-            PreviewContainerId = "imagePreviewContainer",
-            PreviewImgId = "imagePreview",
-            RemoveButtonId = "removeImageButton",
-            RemoveInputName = "removeImage",
-            RemoveInputId = "removeImage",
-            ExistingPath = Model.LogoPath,
-            IsSingleImageStandard = true,
-            HelpText = "Logo image shown under Our Partners or Our Clients and in the Homepage logo carousel."
-        }' />
+        @if (Model.Id == 0)
+        {
+            <div class="mb-3">
+                <label for="clientMultiImages" class="admin-form-label">Logo Image(s)</label>
+                <input type="file"
+                       class="form-control admin-input"
+                       id="clientMultiImages"
+                       name="ImageFiles"
+                       accept="image/*"
+                       multiple />
+                <div class="small text-secondary mt-1">Select one or multiple logo images at once under Our Partners or Our Clients (shown in the Homepage logo carousel).</div>
+                <div id="clientMultiPreviewGrid" class="d-flex flex-wrap gap-3 mt-3" style="display:none !important;"></div>
+            </div>
+        }
+        else
+        {
+            <partial name="_Rule5ImageField" model='new ImageUploadFieldModel {
+                Label = "Logo Image",
+                FileInputName = "ImageFile",
+                FileInputId = "imageFile",
+                PreviewContainerId = "imagePreviewContainer",
+                PreviewImgId = "imagePreview",
+                RemoveButtonId = "removeImageButton",
+                RemoveInputName = "removeImage",
+                RemoveInputId = "removeImage",
+                ExistingPath = Model.LogoPath,
+                IsSingleImageStandard = true,
+                HelpText = "Logo image shown under Our Partners or Our Clients and in the Homepage logo carousel."
+            }' />
+        }
         <span asp-validation-for="ImageFile" class="text-danger small d-block"></span>
     </div>
 

@@ -179,6 +179,41 @@ namespace Kafgroup.Infrastructure.Repositories
             return entity;
         }
 
+        public async Task<List<T>> DeleteManyWithOrderShiftAsync<T>(IEnumerable<int> ids, CancellationToken cancellationToken = default) where T : BaseEntity, IOrderedEntity
+        {
+            var distinctIds = ids.Where(id => id > 0).Distinct().ToList();
+            if (distinctIds.Count == 0)
+            {
+                return [];
+            }
+
+            var set = Context.Set<T>();
+            var toDelete = await set
+                .Where(x => distinctIds.Contains(x.Id))
+                .ToListAsync(cancellationToken);
+
+            if (toDelete.Count == 0)
+            {
+                return [];
+            }
+
+            set.RemoveRange(toDelete);
+
+            var remaining = await set
+                .Where(x => !distinctIds.Contains(x.Id))
+                .OrderBy(x => x.DisplayOrder)
+                .ThenBy(x => x.Id)
+                .ToListAsync(cancellationToken);
+
+            for (var index = 0; index < remaining.Count; index++)
+            {
+                remaining[index].DisplayOrder = index + 1;
+            }
+
+            await Context.SaveChangesAsync(cancellationToken);
+            return toDelete;
+        }
+
         public async Task UpdateDisplayOrdersAsync<T>(List<int> orderedIds, CancellationToken cancellationToken = default) where T : BaseEntity, IOrderedEntity
         {
             if (orderedIds.Count == 0)

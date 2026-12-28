@@ -53,6 +53,9 @@ namespace Kafgroup.Application.Services
         public Task<Client?> DeleteAsync(int id, CancellationToken cancellationToken = default) =>
             _repository.DeleteWithOrderShiftAsync<Client>(id, cancellationToken);
 
+        public Task<List<Client>> DeleteManyAsync(IEnumerable<int> ids, CancellationToken cancellationToken = default) =>
+            _repository.DeleteManyWithOrderShiftAsync<Client>(ids, cancellationToken);
+
         public Task UpdateOrdersAsync(List<int> orderedIds, CancellationToken cancellationToken = default) =>
             _repository.UpdateDisplayOrdersAsync<Client>(orderedIds, cancellationToken);
     }

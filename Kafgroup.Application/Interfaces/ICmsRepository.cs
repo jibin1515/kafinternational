@@ -17,6 +17,7 @@ namespace Kafgroup.Application.Interfaces
 
         Task<T> SaveOrderedAsync<T>(T entity, CancellationToken cancellationToken = default) where T : BaseEntity, IOrderedEntity;
         Task<T?> DeleteWithOrderShiftAsync<T>(int id, CancellationToken cancellationToken = default) where T : BaseEntity, IOrderedEntity;
+        Task<List<T>> DeleteManyWithOrderShiftAsync<T>(IEnumerable<int> ids, CancellationToken cancellationToken = default) where T : BaseEntity, IOrderedEntity;
         Task UpdateDisplayOrdersAsync<T>(List<int> orderedIds, CancellationToken cancellationToken = default) where T : BaseEntity, IOrderedEntity;
         Task ToggleActiveAsync<T>(int id, bool isActive, CancellationToken cancellationToken = default) where T : BaseEntity;
 

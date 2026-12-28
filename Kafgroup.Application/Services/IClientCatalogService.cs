@@ -10,6 +10,7 @@ namespace Kafgroup.Application.Services
         Task<Client?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<Client> SaveAsync(Client entity, CancellationToken cancellationToken = default);
         Task<Client?> DeleteAsync(int id, CancellationToken cancellationToken = default);
+        Task<List<Client>> DeleteManyAsync(IEnumerable<int> ids, CancellationToken cancellationToken = default);
         Task UpdateOrdersAsync(List<int> orderedIds, CancellationToken cancellationToken = default);
     }
 }

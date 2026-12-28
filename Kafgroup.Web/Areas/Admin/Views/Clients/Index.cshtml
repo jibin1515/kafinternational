@@ -9,14 +9,27 @@
     <div class="admin-card-header">
         <div>
             <h2 class="admin-card-title">Clients &amp; Partners Logos</h2>
-            <p class="admin-card-subtitle">Manage logos under Our Partners and Our Clients (also used by Homepage Section 10). Drag rows to swap display order.</p>
+            <p class="admin-card-subtitle">Manage logos under Our Partners and Our Clients (also used by Homepage Section 10). Select multiple rows to delete together or drag rows to swap order.</p>
         </div>
-        <a asp-area="Admin" asp-controller="Clients" asp-action="Create" class="btn-admin-primary">+ Add Logo</a>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <form id="bulkDeleteClientsForm" asp-area="Admin" asp-controller="Clients" asp-action="DeleteSelected" method="post" class="d-inline-flex align-items-center gap-2">
+                @Html.AntiForgeryToken()
+                <div id="bulkSelectedHiddenInputs"></div>
+                <span id="selectedClientsSummary" class="status-pill inactive" style="display:none;">
+                    <span id="selectedClientsCount">0</span>&nbsp;Selected
+                </span>
+                <button type="submit" id="deleteSelectedClientsBtn" class="btn-admin-danger" disabled>
+                    <i class="ri-delete-bin-line"></i>
+                    <span>Delete Selected</span>
+                </button>
+            </form>
+            <a asp-area="Admin" asp-controller="Clients" asp-action="Create" class="btn-admin-primary">+ Add Logo(s)</a>
+        </div>
     </div>
 
     @if (Model.Clients.Count == 0)
     {
-        <div class="admin-empty-state">No client or partner logos added yet. Click <strong>+ Add Logo</strong> to upload your first entry.</div>
+        <div class="admin-empty-state">No client or partner logos added yet. Click <strong>+ Add Logo(s)</strong> to upload one or multiple logos.</div>
     }
     else
     {
@@ -25,6 +38,9 @@
                 <thead>
                     <tr>
                         <th style="width: 48px; text-align: center;"></th>
+                        <th style="width: 48px; text-align: center;">
+                            <input type="checkbox" id="selectAllClients" class="form-check-input table-row-checkbox" title="Select all logos" aria-label="Select all logos" />
+                        </th>
                         <th style="width: 72px;">Order</th>
                         <th>Logo</th>
                         <th>Title</th>
@@ -46,6 +62,12 @@
                                         <circle cx="9" cy="18" r="1.75"></circle><circle cx="15" cy="18" r="1.75"></circle>
                                     </svg>
                                 </span>
+                            </td>
+                            <td>
+                                <input type="checkbox"
+                                       class="form-check-input table-row-checkbox client-row-checkbox"
+                                       value="@item.Id"
+                                       aria-label="Select logo @item.DisplayOrder" />
                             </td>
                             <td><span class="order-badge">@item.DisplayOrder</span></td>
                             <td>
@@ -80,6 +102,92 @@
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             initSwapSortableTable("#clientsTableBody", "/Admin/Clients/UpdateClientOrders");
+
+            const selectAll = document.getElementById("selectAllClients");
+            const deleteBtn = document.getElementById("deleteSelectedClientsBtn");
+            const summaryPill = document.getElementById("selectedClientsSummary");
+            const countSpan = document.getElementById("selectedClientsCount");
+            const bulkForm = document.getElementById("bulkDeleteClientsForm");
+            const hiddenContainer = document.getElementById("bulkSelectedHiddenInputs");
+
+            function getRowCheckboxes() {
+                return Array.from(document.querySelectorAll(".client-row-checkbox"));
+            }
+
+            function syncSelectionState() {
+                const checkboxes = getRowCheckboxes();
+                const checked = checkboxes.filter(cb => cb.checked);
+                const count = checked.length;
+
+                checkboxes.forEach(cb => {
+                    const row = cb.closest("tr");
+                    if (row) {
+                        row.classList.toggle("table-row-selected", cb.checked);
+                    }
+                });
+
+                if (selectAll) {
+                    selectAll.checked = checkboxes.length > 0 && count === checkboxes.length;
+                    selectAll.indeterminate = count > 0 && count < checkboxes.length;
+                }
+
+                if (deleteBtn) {
+                    deleteBtn.disabled = count === 0;
+                }
+
+                if (countSpan) {
+                    countSpan.textContent = String(count);
+                }
+
+                if (summaryPill) {
+                    summaryPill.style.display = count > 0 ? "inline-flex" : "none";
+                }
+            }
+
+            if (selectAll) {
+                selectAll.addEventListener("change", function () {
+                    const isChecked = this.checked;
+                    getRowCheckboxes().forEach(cb => {
+                        cb.checked = isChecked;
+                    });
+                    syncSelectionState();
+                });
+            }
+
+            document.addEventListener("change", function (e) {
+                if (e.target && e.target.classList.contains("client-row-checkbox")) {
+                    syncSelectionState();
+                }
+            });
+
+            if (bulkForm) {
+                bulkForm.addEventListener("submit", function (e) {
+                    const checked = getRowCheckboxes().filter(cb => cb.checked);
+                    if (checked.length === 0) {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    const label = checked.length === 1 ? "this selected logo" : `${checked.length} selected logos`;
+                    if (!confirm(`Are you sure you want to delete ${label}?`)) {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    if (hiddenContainer) {
+                        hiddenContainer.innerHTML = "";
+                        checked.forEach(cb => {
+                            const input = document.createElement("input");
+                            input.type = "hidden";
+                            input.name = "selectedIds";
+                            input.value = cb.value;
+                            hiddenContainer.appendChild(input);
+                        });
+                    }
+                });
+            }
+
+            syncSelectionState();
         });
     </script>
 }
