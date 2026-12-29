@@ -14,7 +14,6 @@
     var sideSocialLinks = await ContactService.GetActiveSocialLinksAsync();
     var headerPages = await PageSettingService.GetAllAsync();
     var navVisibility = await NavbarService.GetVisibilityMapAsync();
-    bool IsMenuVisible(string slug) => !navVisibility.TryGetValue(slug, out var visible) || visible;
     var pagesBySlug = new Dictionary<string, PageSetting>(StringComparer.OrdinalIgnoreCase);
     foreach (var pageItem in headerPages)
     {
@@ -24,6 +23,10 @@
             pagesBySlug.TryAdd(slugKey, pageItem);
         }
     }
+
+    bool IsMenuVisible(string slug) =>
+        (!navVisibility.TryGetValue(slug, out var visible) || visible)
+        && (!pagesBySlug.TryGetValue(slug, out var pg) || pg.IsActive);
 
     string NavLabel(string slug, string enFallback, string arFallback)
     {

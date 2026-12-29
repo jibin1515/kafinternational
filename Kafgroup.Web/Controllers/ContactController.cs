@@ -3,12 +3,14 @@ using Kafgroup.Application.Interfaces;
 using Kafgroup.Application.Services;
 using Kafgroup.Domain.Entities;
 using Kafgroup.Web.Analytics;
+using Kafgroup.Web.Filters;
 using Kafgroup.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
 namespace Kafgroup.Web.Controllers
 {
+    [RequireActivePage(NavbarSections.Contact)]
     public class ContactController : Controller
     {
         private readonly IContactService _contactService;

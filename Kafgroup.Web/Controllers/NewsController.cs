@@ -1,9 +1,11 @@
 using Kafgroup.Application.Common;
 using Kafgroup.Application.Services;
+using Kafgroup.Web.Filters;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kafgroup.Web.Controllers
 {
+    [RequireActivePage(NavbarSections.News)]
     public class NewsController : Controller
     {
         private readonly INewsCatalogService _newsCatalog;

@@ -44,6 +44,12 @@ namespace Kafgroup.Application.Services
             return _repository.GetPageBySlugAsync(normalized, activeOnly, cancellationToken);
         }
 
+        public async Task<bool> IsPagePubliclyActiveAsync(string pageSlug, CancellationToken cancellationToken = default)
+        {
+            var page = await GetBySlugAsync(pageSlug, activeOnly: false, cancellationToken);
+            return page is null || page.IsActive;
+        }
+
         public async Task<PageSetting> SaveAsync(PageSetting entity, CancellationToken cancellationToken = default)
         {
             var existing = entity.Id > 0

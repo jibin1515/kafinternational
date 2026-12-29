@@ -8,6 +8,7 @@ namespace Kafgroup.Application.Services
         Task<List<PageSetting>> GetFooterPagesAsync(CancellationToken cancellationToken = default);
         Task<PageSetting?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<PageSetting?> GetBySlugAsync(string pageSlug, bool activeOnly = false, CancellationToken cancellationToken = default);
+        Task<bool> IsPagePubliclyActiveAsync(string pageSlug, CancellationToken cancellationToken = default);
         Task<PageSetting> SaveAsync(PageSetting entity, CancellationToken cancellationToken = default);
         Task<PageSetting?> DeleteAsync(int id, CancellationToken cancellationToken = default);
         Task UpdateDisplayOrdersAsync(List<int> orderedIds, CancellationToken cancellationToken = default);

@@ -1,9 +1,11 @@
 using Kafgroup.Application.Common;
 using Kafgroup.Application.Services;
+using Kafgroup.Web.Filters;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kafgroup.Web.Controllers
 {
+    [RequireActivePage(NavbarSections.Services)]
     public class ServicesController : Controller
     {
         private readonly IServiceCatalogService _serviceCatalog;

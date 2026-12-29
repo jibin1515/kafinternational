@@ -10,6 +10,7 @@
     var site = await ContactService.GetSiteSettingsAsync();
     var socialLinks = await ContactService.GetActiveSocialLinksAsync();
     var footerPages = await PageSettingService.GetFooterPagesAsync();
+    var isContactActive = await PageSettingService.IsPagePubliclyActiveAsync(NavbarSections.Contact);
     string? L(string? en, string? ar) => isArabic && !string.IsNullOrWhiteSpace(ar) ? ar : en;
 
     string ResolveFooterHref(PageSetting page)
@@ -103,7 +104,14 @@
                                 <h3 class="widget_title">@(isArabic ? "البريد الإلكتروني" : "Email Address")</h3>
                                 @if (!string.IsNullOrWhiteSpace(getInTouchText))
                                 {
-                                    <p class="footer-text"><a href="@(langPrefix)/contact">@getInTouchText</a></p>
+                                    if (isContactActive)
+                                    {
+                                        <p class="footer-text"><a href="@(langPrefix)/contact">@getInTouchText</a></p>
+                                    }
+                                    else
+                                    {
+                                        <p class="footer-text">@getInTouchText</p>
+                                    }
                                 }
                                 @if (!string.IsNullOrWhiteSpace(email))
                                 {

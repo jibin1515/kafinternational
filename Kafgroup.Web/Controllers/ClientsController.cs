@@ -1,8 +1,11 @@
+using Kafgroup.Application.Common;
 using Kafgroup.Application.Services;
+using Kafgroup.Web.Filters;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kafgroup.Web.Controllers
 {
+    [RequireActivePage(NavbarSections.Clients)]
     public class ClientsController : Controller
     {
         private readonly IClientCatalogService _clientCatalog;
