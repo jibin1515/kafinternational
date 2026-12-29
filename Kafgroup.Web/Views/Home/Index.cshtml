@@ -46,7 +46,7 @@
 @if (IsSectionVisible(HomepageSections.Banner) && Model.Banners.Count > 0)
 {
     <div class="hero-wrapper hero-4" id="hero">
-        <div class="hero-slider5 hero-slider4 global-carousel" data-slide-show="1" data-fade="true" data-dots="true">
+        <div class="hero-slider5 hero-slider4 global-carousel" data-slide-show="1" data-fade="true" data-dots="false">
             @foreach (var banner in Model.Banners)
             {
                 var isVideo = string.Equals(banner.MediaType, "Video", StringComparison.OrdinalIgnoreCase);
