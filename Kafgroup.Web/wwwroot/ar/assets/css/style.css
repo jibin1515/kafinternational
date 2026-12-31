@@ -5194,6 +5194,9 @@ ul.wp-block-latest-posts li:last-child {
   color: #343434;
   font-size: 20px;
   font-weight: 500;
+  direction:ltr;
+  text-align:right;
+
 }
 .widget-about p{
 	display: flex;
