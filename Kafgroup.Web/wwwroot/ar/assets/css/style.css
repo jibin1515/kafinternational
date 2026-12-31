@@ -1,4 +1,18 @@
 
+@import url(https://db.onlinewebfonts.com/c/ac20dadb811c9e3dbc05a6373b1fe6ce?family=ManifaPro2+Regular);
+@import url(https://db.onlinewebfonts.com/c/159f604fdbcf3fed6f75725dcf6229a5?family=ManifaPro2+Bold);
+
+@font-face {
+    font-family: "ManifaPro2 Regular";
+    src: url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.eot");
+    src: url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.eot?#iefix")format("embedded-opentype"), url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.woff2")format("woff2"), url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.woff")format("woff"), url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.ttf")format("truetype"), url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.svg#ManifaPro2 Regular")format("svg");
+}
+
+@font-face {
+    font-family: "ManifaPro2 Bold";
+    src: url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.eot");
+    src: url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.eot?#iefix")format("embedded-opentype"), url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.woff2")format("woff2"), url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.woff")format("woff"), url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.ttf")format("truetype"), url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.svg#ManifaPro2 Bold")format("svg");
+}
 :root {
   --theme-color: #5b033e;
   --title-color: #15161C;
@@ -193,12 +207,12 @@ h4,
 h5,
 .h6,
 h6 {
-  font-family: var(--title-font);
-  color: var(--title-color);
-  text-transform: none;
-  font-weight: 700;
-  line-height: 1.4;
-  margin: 0 0 15px 0;
+    font-family: "ManifaPro2 Bold";
+    color: var(--title-color);
+    text-transform: none;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0 0 15px 0;
 }
 
 .h1,
