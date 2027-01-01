@@ -1,18 +1,26 @@
-
-@import url(https://db.onlinewebfonts.com/c/ac20dadb811c9e3dbc05a6373b1fe6ce?family=ManifaPro2+Regular);
-@import url(https://db.onlinewebfonts.com/c/159f604fdbcf3fed6f75725dcf6229a5?family=ManifaPro2+Bold);
+@import url(https://db.onlinewebfonts.com/c/ac20dadb811c9e3dbc05a6373b1fe6ce?family=ManifaPro2+Regular); 
+@import url(https://db.onlinewebfonts.com/c/159f604fdbcf3fed6f75725dcf6229a5?family=ManifaPro2+Bold); 
 
 @font-face {
     font-family: "ManifaPro2 Regular";
     src: url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.eot");
-    src: url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.eot?#iefix")format("embedded-opentype"), url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.woff2")format("woff2"), url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.woff")format("woff"), url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.ttf")format("truetype"), url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.svg#ManifaPro2 Regular")format("svg");
+    src: url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.eot?#iefix")format("embedded-opentype"),
+    url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.woff2")format("woff2"),
+    url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.woff")format("woff"),
+    url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.ttf")format("truetype"),
+    url("https://db.onlinewebfonts.com/t/ac20dadb811c9e3dbc05a6373b1fe6ce.svg#ManifaPro2 Regular")format("svg");
 }
-
 @font-face {
     font-family: "ManifaPro2 Bold";
     src: url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.eot");
-    src: url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.eot?#iefix")format("embedded-opentype"), url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.woff2")format("woff2"), url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.woff")format("woff"), url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.ttf")format("truetype"), url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.svg#ManifaPro2 Bold")format("svg");
+    src: url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.eot?#iefix")format("embedded-opentype"),
+    url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.woff2")format("woff2"),
+    url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.woff")format("woff"),
+    url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.ttf")format("truetype"),
+    url("https://db.onlinewebfonts.com/t/159f604fdbcf3fed6f75725dcf6229a5.svg#ManifaPro2 Bold")format("svg");
 }
+
+
 :root {
   --theme-color: #5b033e;
   --title-color: #15161C;
@@ -30,8 +38,8 @@
   --success-color: #28a745;
   --error-color: #dc3545;
   --border-color: rgba(21, 22, 28, 0.15);
-  --title-font: "ManifaPro2 Regular", sans-serif;
-  --body-font: "ManifaPro2 Regular", sans-serif;
+  --title-font: "ManifaPro2 Regular";
+  --body-font: "ManifaPro2 Regular";
   --icon-font: remixicon!important;
   --main-container: 1362px;
   --container-gutters: 24px;
@@ -207,12 +215,12 @@ h4,
 h5,
 .h6,
 h6 {
-    font-family: "ManifaPro2 Bold";
-    color: var(--title-color);
-    text-transform: none;
-    font-weight: 700;
-    line-height: 1.4;
-    margin: 0 0 15px 0;
+  font-family: "ManifaPro2 Bold"; 
+  color: var(--title-color);
+  text-transform: none;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0 0 15px 0;
 }
 
 .h1,
@@ -1877,7 +1885,7 @@ textarea.is-invalid {
   visibility: hidden;
 }
 .mobile-menu-wrapper .mobile-logo {
-  padding: 0 0 0 30px;
+  padding: 0 30px 0 0px;
   display: flex;
   gap: 30px;
   justify-content: space-between;
@@ -1890,9 +1898,9 @@ textarea.is-invalid {
 }
 .mobile-menu-wrapper .menu-toggle {
   border: 0;
-  border-left: 1px solid var(--theme-color);
+  border-right: 1px solid var(--theme-color);
   font-size: 22px;
-  right: -16.5px;
+  left: -16.5px;
   top: 25px;
   padding: 20px 30px 20px 30px;
   line-height: 1;
@@ -1959,6 +1967,7 @@ textarea.is-invalid {
   text-transform: capitalize;
   color: var(--title-color);
   padding-left: 0px;
+	    text-align: right;
 }
 .mobile-menu ul li.active-class > a {
   color: var(--theme-color);
@@ -5194,9 +5203,8 @@ ul.wp-block-latest-posts li:last-child {
   color: #343434;
   font-size: 20px;
   font-weight: 500;
-  direction:ltr;
-  text-align:right;
-
+	    direction: ltr;
+    text-align: right;
 }
 .widget-about p{
 	display: flex;
@@ -5248,6 +5256,7 @@ ul.wp-block-latest-posts li:last-child {
   padding: 0 30px;
 }
 @media (max-width: 575px) {
+	
   .newsletter-form.style2 {
     flex-wrap: wrap;
     justify-content: center;
@@ -14788,6 +14797,33 @@ font-weight: 600;
   }
 }
 @media (max-width: 991px) {
+	
+	.about-content-wrap1 {
+        text-align: center;
+        margin: 0px !important;
+    }
+	.about-content-wrap1 .btn-group {
+    display: block;
+	}
+	.footer-layout3 {
+    text-align: center;
+}
+	.social-btn {
+    justify-content: center;
+}
+	.widget-contact .contact-text {
+    margin: auto;
+		max-width: 90%;
+}
+	    .footer-widget.widget_meta a, .footer-widget.widget_pages a, .footer-widget.widget_archive a, .footer-widget.widget_recent_entries a, .footer-widget.widget_categories a, .footer-widget.widget_nav_menu a {
+			margin: auto;
+        margin-bottom: 20px;
+        
+    }
+	    .widget_nav_menu .grid-style, .widget_meta .grid-style, .widget_pages .grid-style, .widget_archive .grid-style, .wp-block-page-list .grid-style, .widget_categories .grid-style {
+        justify-content: center;
+    }
+	
   .process-grid-list .process-grid-list-bg-text {
     font-size: 250px;
   }
@@ -14801,6 +14837,12 @@ font-weight: 600;
   .process-grid-list .process-grid-list-bg-text {
     display: none;
   }
+	.process-grid-details{
+		margin-top: 25px;
+	}
+	.wcu-card-wrap {
+    text-align: center;
+}
 }
 .process-grid-list .process-grid {
   --left-space: 50px;
@@ -14858,7 +14900,7 @@ font-weight: 600;
   content: "";
   position: absolute;
   bottom: -15px;
-  left: 0;
+  right: 0;
   width: 40px;
   height: 50px;
   background: var(--theme-color);
@@ -14884,6 +14926,7 @@ font-weight: 600;
   .process-grid {
     flex-wrap: wrap;
     gap: 20px;
+	  display: block;
   }
   .process-grid .process-grid-number {
     font-size: 60px;
@@ -17771,7 +17814,6 @@ body[data-theme="dark"] .portfolio-card-title a {
 body[data-theme="dark"]  .about-wrap5 h2{
 	color: #6a1333;
 }
-body[data-theme="dark"] .about-wrap5 .sec-text,
 body[data-theme="dark"] .about-wrap5 p {
     color: #252525 !important;
 }
@@ -17807,15 +17849,13 @@ body[data-theme="dark"] .theme-toggle {
 body[data-theme="dark"] .theme-toggle:hover {
     background: var(--theme-color);
 }
-.about-wrap5 .sec-text,
 .about-wrap5 p{
 	color: #fff;
 }
 .about-wrap5 h2{
 	color: #fff;
 }
-.about-wrap5 ul li,
-.about-wrap5 ol li{
+.about-wrap5 ul li{
 	color: #fff;
 	padding-left: 25px;
 	position: relative;
@@ -17830,11 +17870,7 @@ body[data-theme="dark"] .theme-toggle:hover {
 	left: 0px;
 	background-color: #fff;
 }
-.about-wrap5 ul li b,
-.about-wrap5 ul li strong,
-.about-wrap5 ol li b,
-.about-wrap5 ol li strong{
-	color: #fff;
+.about-wrap5 ul li b{
 	padding-right: 10px;
 }
 .breadcumb-content{text-align: center;}
@@ -17876,9 +17912,7 @@ body[data-theme="dark"] .about-counter-wrap {
 body[data-theme="dark"] .about-counter-wrap .about-counter-number {
     color: #fff;
 }
-body[data-theme="dark"] .about-wrap5 li,
-body[data-theme="dark"] .about-wrap5 li b,
-body[data-theme="dark"] .about-wrap5 li strong {
+body[data-theme="dark"] .about-wrap5 li {
     color: #252525 !important;
 }
 body[data-theme="dark"] .about-wrap5 ul li::before {
@@ -17911,6 +17945,12 @@ body[data-theme="dark"] .about-wrap5 ul li::before {
 
 /* Mobile */
 @media (max-width: 991px) {
+	.footer-text {
+    text-align: center;
+}
+	.mobile-menu-wrapper .mobile-logo a:nth-child(2){
+		display: none;
+	}
 	
 body[data-theme="dark"] .icon-btn {
     color: #fff !important;
